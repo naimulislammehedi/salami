@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Eid Salami · give & receive</title>
+  <style>
+    /* ---------- RESET & VARIABLES ---------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --night: #0b1a2e;
+      --gold: #f9c74f;
+      --soft-gold: #f9d77e;
+      --cream: #fef9e6;
+      --moon: #faf0c0;
+      --lantern: #e76f51;
+      --shadow: rgba(0, 0, 0, 0.2);
+      --radius: 32px;
+      --font: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #1a2f3f 0%, #0d2b3e 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font);
+      padding: 10px;
+      margin: 0;
+      color: #1e2b37;
+    }
+
+    /* main app card */
+    #app {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius);
+      box-shadow: 0 25px 40px var(--shadow), inset 0 0 0 1px rgba(255, 245, 200, 0.25);
+      overflow: hidden;
+      padding: 20px 16px 24px;
+      border: 1px solid rgba(249, 199, 79, 0.3);
+    }
+
+    /* all screens share same container */
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      transition: opacity 0.2s;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* typography & icons */
+    h1, h2 {
+      text-align: center;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      color: var(--gold);
+      text-shadow: 0 2px 8px #ffd966aa;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: 1.8rem;
+      color: var(--cream);
+      margin-bottom: 4px;
+    }
+    .moon-icon, .lantern-icon {
+      font-size: 3rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 6px #311f00);
+    }
+
+    /* buttons */
+    .btn {
+      background: var(--cream);
+      border: none;
+      border-radius: 60px;
+      padding: 18px 12px;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1e3b4a;
+      box-shadow: 0 8px 0 #a07d3f, 0 12px 20px rgba(0,0,0,0.3);
+      transition: all 0.08s linear;
+      width: 100%;
+      margin-bottom: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      border: 2px solid #fef1b9;
+    }
+    .btn:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 #7a5e2e, 0 8px 16px rgba(0,0,0,0.3);
+    }
+    .btn-secondary {
+      background: #f2e2c0;
+      box-shadow: 0 5px 0 #b2925a;
+      font-size: 1.3rem;
+      padding: 14px;
+    }
+    .btn-small {
+      font-size: 1.2rem;
+      padding: 12px;
+    }
+
+    /* inputs */
+    input, textarea {
+      width: 100%;
+      padding: 18px 16px;
+      border-radius: 50px;
+      border: 2px solid var(--gold);
+      background: var(--cream);
+      font-size: 1.2rem;
+      outline: none;
+      color: #0b2a3b;
+      margin: 8px 0;
+    }
+    textarea {
+      border-radius: 30px;
+      resize: none;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .amount-pill {
+      background: #2f4b5c;
+      color: white;
+      padding: 16px 8px;
+      border-radius: 40px;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+      box-shadow: inset 0 -4px 0 #162b36;
+      cursor: pointer;
+      transition: 0.05s linear;
+    }
+    .amount-pill.selected {
+      background: var(--gold);
+      color: #1f3a47;
+      box-shadow: inset 0 -4px 0 #b57c2a;
+    }
+    .amount-pill:active {
+      transform: scale(0.96);
+    }
+
+    .share-link {
+      background: #162b36;
+      padding: 14px;
+      border-radius: 30px;
+      color: var(--gold);
+      word-break: break-all;
+      font-size: 0.9rem;
+      border: 2px solid var(--gold);
+    }
+
+    .timer {
+      font-size: 2.8rem;
+      font-weight: 700;
+      text-align: center;
+      color: #ffb347;
+      background: #1e313f;
+      padding: 16px;
+      border-radius: 60px;
+      letter-spacing: 5px;
+    }
+
+    .message-card {
+      background: rgba(255, 240, 190, 0.9);
+      padding: 24px;
+      border-radius: 50px;
+      font-size: 1.6rem;
+      text-align: center;
+      font-weight: 600;
+      color: #1f3a47;
+      border: 2px solid gold;
+    }
+
+    /* confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      display: none;
+    }
+
+    .funny-msg {
+      font-size: 1.2rem;
+      color: #fee7a0;
+      background: #2f4b5c;
+      border-radius: 40px;
+      padding: 12px;
+      text-align: center;
+      font-style: italic;
+    }
+
+    /* mini game */
+    .tap-target {
+      background: var(--lantern);
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      margin: 10px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+      box-shadow: 0 10px 0 #8f3e2b;
+      cursor: pointer;
+      transition: 0.03s;
+    }
+    .tap-target:active {
+      transform: scale(0.95);
+      box-shadow: 0 4px 0 #8f3e2b;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- confetti canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- LANDING SCREEN -->
+    <div id="landing-screen" class="screen active">
+      <div class="moon-icon">🌙✨</div>
+      <h1>Eid Salami</h1>
+      <div style="font-size: 2rem; text-align: center;">🧧🐑</div>
+      <button class="btn" id="want-salami-btn">🔥 I want Salami</button>
+      <button class="btn" id="want-give-btn">🎁 I want to Give</button>
+      <div class="funny-msg">"Eidi comes but once a year…"</div>
+    </div>
+
+    <!-- RECEIVE MODE (name input + choice) -->
+    <div id="receive-screen" class="screen">
+      <h2>✨ receive</h2>
+      <input type="text" id="receive-name" placeholder="Your name" autocomplete="off">
+      <div class="grid-2">
+        <button class="btn-secondary" id="spin-wheel-btn">🎡 Spin wheel</button>
+        <button class="btn-secondary" id="open-envelope-btn">✉️ Envelope</button>
+      </div>
+      <button class="btn-small" id="back-from-receive">← Back</button>
+    </div>
+
+    <!-- GIVE MODE (sender + message + amount) -->
+    <div id="give-screen" class="screen">
+      <h2>🎁 give</h2>
+      <input type="text" id="sender-name" placeholder="Your name">
+      <textarea id="sender-message" placeholder="Optional message (Eid Mubarak!)" rows="2"></textarea>
+      <div style="font-weight: bold; color: #fee7a0;">Fixed amount</div>
+      <div class="grid-2" id="fixed-amounts">
+        <div class="amount-pill" data-amount="10">10</div>
+        <div class="amount-pill" data-amount="20">20</div>
+        <div class="amount-pill" data-amount="50">50</div>
+        <div class="amount-pill" data-amount="100">100</div>
+        <div class="amount-pill" data-amount="500">500</div>
+        <div class="amount-pill" data-amount="1000">1000</div>
+      </div>
+      <button class="btn-secondary" id="spin-amount-btn">🎲 Spin to decide</button>
+      <div style="height: 10px;"></div>
+      <button class="btn" id="generate-link-btn" disabled>✨ Generate link</button>
+      <div id="link-preview" class="share-link" style="display: none;"></div>
+      <button class="btn-small" id="back-from-give">← Back</button>
+    </div>
+
+    <!-- RESULT SCREEN (after reveal) -->
+    <div id="result-screen" class="screen">
+      <div class="message-card" id="result-message">Eid Mubarak! You got 50 BDT</div>
+      <button class="btn" id="result-continue">🎉 Again</button>
+      <button class="btn-small" id="result-home">Home</button>
+    </div>
+
+    <!-- LINK RECEIVE (incoming gift) -->
+    <div id="link-receive-screen" class="screen">
+      <h2>📨 Eid gift</h2>
+      <div id="gift-from" class="funny-msg">You received salami from</div>
+      <div class="grid-2">
+        <button class="btn-secondary" id="link-spin-btn">🎡 Spin to reveal</button>
+        <button class="btn-secondary" id="link-envelope-btn">✉️ Open envelope</button>
+      </div>
+      <button class="btn-small" id="back-from-link">Home</button>
+    </div>
+
+    <!-- COOLDOWN SCREEN -->
+    <div id="cooldown-screen" class="screen">
+      <h2>⏳ take a break</h2>
+      <div class="timer" id="cooldown-timer">02:00</div>
+      <button class="btn" id="play-minigame-btn">🎯 Play mini game (extra try)</button>
+      <div id="extra-try-indicator" style="color: #f9c74f; text-align: center;"></div>
+      <button class="btn-small" id="back-from-cooldown">Home</button>
+    </div>
+
+    <!-- MINI GAME SCREEN -->
+    <div id="game-screen" class="screen">
+      <h2>👆 tap the lantern</h2>
+      <div class="tap-target" id="tap-target">🏮</div>
+      <div style="font-size: 2rem; text-align: center;" id="tap-counter">0 / 5</div>
+      <button class="btn-small" id="cancel-game">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- strict vanilla, no frameworks ----------
+      // ---------- confetti engine (simple) ----------
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let animationFrame = null;
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function startConfetti(duration = 800) {
+        particles = [];
+        for (let i = 0; i < 60; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height * 0.2,
+            size: Math.random() * 8 + 4,
+            speedY: Math.random() * 8 + 6,
+            speedX: Math.random() * 4 - 2,
+            color: `hsl(${Math.random() * 60 + 30}, 90%, 60%)`,
+          });
+        }
+        canvas.style.display = 'block';
+        if (animationFrame) cancelAnimationFrame(animationFrame);
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          for (let p of particles) {
+            p.y += p.speedY * 0.2;
+            p.x += p.speedX * 0.2;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            if (p.y < canvas.height + 50) alive = true;
+          }
+          if (alive) {
+            animationFrame = requestAnimationFrame(draw);
+          } else {
+            canvas.style.display = 'none';
+            animationFrame = null;
+          }
+        }
+        draw();
+        setTimeout(() => {
+          if (animationFrame) cancelAnimationFrame(animationFrame);
+          canvas.style.display = 'none';
+          animationFrame = null;
+        }, duration);
+      }
+
+      // ---------- sound (web audio, short beep) ----------
+      function playRewardSound() {
+        try {
+          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 800;
+          gain.gain.value = 0.2;
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.15);
+          // resume if suspended (autoplay policy)
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) { /* fallback silent */ }
+      }
+
+      // ---------- localStorage helpers ----------
+      const TRIES_KEY = 'eid_tries';
+      const LAST_TRY_KEY = 'eid_lastTry';
+      const EXTRA_TRY_KEY = 'eid_extraTry';  // boolean
+
+      function getTries() {
+        return parseInt(localStorage.getItem(TRIES_KEY) || '0');
+      }
+      function setTries(val) {
+        localStorage.setItem(TRIES_KEY, val);
+      }
+      function getLastTry() {
+        return parseInt(localStorage.getItem(LAST_TRY_KEY) || '0');
+      }
+      function setLastTry(ts = Date.now()) {
+        localStorage.setItem(LAST_TRY_KEY, ts);
+      }
+      function getExtraTry() {
+        return localStorage.getItem(EXTRA_TRY_KEY) === 'true';
+      }
+      function setExtraTry(val) {
+        localStorage.setItem(EXTRA_TRY_KEY, val ? 'true' : 'false');
+      }
+
+      // cooldown check & reset if expired
+      function canPlayNow() {
+        const tries = getTries();
+        const last = getLastTry();
+        const now = Date.now();
+        if (last + 2 * 60 * 60 * 1000 < now) {
+          // cooldown expired → reset tries
+          setTries(0);
+          setLastTry(0);
+          return true;
+        }
+        if (tries < 3) return true;
+        // tries >= 3 , check extra try
+        if (getExtraTry()) return true;
+        return false;
+      }
+
+      // call this after a successful reveal
+      function recordTry() {
+        let tries = getTries();
+        const last = getLastTry();
+        const now = Date.now();
+        // if last try was more than 2h ago, reset counter
+        if (last + 2 * 60 * 60 * 1000 < now) {
+          tries = 0;
+        }
+        tries++;
+        setTries(tries);
+        setLastTry(now);
+        // if extra try was used, consume it
+        if (getExtraTry()) {
+          setExtraTry(false);
+        }
+      }
+
+      // ---------- global state ----------
+      let currentScreen = 'landing';
+      let incomingGift = null; // { sender, amount, message }
+      let pendingAmount = null; // for give mode flow
+      let selectedFixedAmount = null;
+
+      // DOM elements
+      const screens = document.querySelectorAll('.screen');
+      function showScreen(id) {
+        screens.forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        currentScreen = id;
+      }
+
+      // funny messages array
+      const funnyQuips = [
+        "Eidi but make it digital 🥳",
+        "You got a crisp handshake 🤝",
+        "Go spend it on sweets!",
+        "Better luck next spin 🌀",
+        "Zero? The moon stole it 🌚",
+        "500? treat your cousins!",
+        "1000! 🎊🫰",
+      ];
+
+      // ---------- reward logic (random with 0 and 1000 rare) ----------
+      function getRandomReward() {
+        const r = Math.random();
+        if (r < 0.05) return 0;          // 5% fake
+        if (r < 0.1) return 1000;         // 5% rare (actually 5% more? total 10%? anyway)
+        if (r < 0.3) return 10;
+        if (r < 0.5) return 20;
+        if (r < 0.7) return 50;
+        if (r < 0.9) return 100;
+        return 500;
+      }
+
+      // reveal reward (called from receive or link receive)
+      function handleReveal(amount, userName) {
+        if (!userName) userName = 'there';
+        const msg = `Eid Mubarak, ${userName}! You got ${amount} BDT`;
+        const funny = funnyQuips[Math.floor(Math.random() * funnyQuips.length)];
+        document.getElementById('result-message').innerHTML = `${msg}<br><span style="font-size:1rem;">${funny}</span>`;
+        startConfetti(1000);
+        playRewardSound();
+        showScreen('result-screen');
+        recordTry(); // count this attempt
+      }
+
+      // ---------- check & redirect if cannot play ----------
+      function guardPlay() {
+        if (!canPlayNow()) {
+          showCooldownWithTimer();
+          return false;
+        }
+        return true;
+      }
+
+      function showCooldownWithTimer() {
+        showScreen('cooldown-screen');
+        updateCooldownTimer();
+      }
+
+      function updateCooldownTimer() {
+        const timerEl = document.getElementById('cooldown-timer');
+        const last = getLastTry();
+        const now = Date.now();
+        const diff = Math.max(0, last + 2*60*60*1000 - now);
+        if (diff <= 0) {
+          setTries(0); // reset
+          setLastTry(0);
+          showScreen('landing');
+          return;
+        }
+        const mins = Math.floor(diff / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        timerEl.innerText = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+        if (currentScreen === 'cooldown-screen') {
+          requestAnimationFrame(() => setTimeout(updateCooldownTimer, 500));
+        }
+      }
+
+      // ---------- landing ----------
+      document.getElementById('want-salami-btn').addEventListener('click', () => {
+        showScreen('receive-screen');
+        document.getElementById('receive-name').value = '';
+      });
+      document.getElementById('want-give-btn').addEventListener('click', () => {
+        showScreen('give-screen');
+        document.getElementById('sender-name').value = '';
+        document.getElementById('sender-message').value = '';
+        selectedFixedAmount = null;
+        document.querySelectorAll('.amount-pill').forEach(p => p.classList.remove('selected'));
+        document.getElementById('generate-link-btn').disabled = true;
+        document.getElementById('link-preview').style.display = 'none';
+      });
+
+      // back buttons
+      document.getElementById('back-from-receive').addEventListener('click', () => showScreen('landing'));
+      document.getElementById('back-from-give').addEventListener('click', () => showScreen('landing'));
+      document.getElementById('back-from-link').addEventListener('click', () => showScreen('landing'));
+      document.getElementById('back-from-cooldown').addEventListener('click', () => showScreen('landing'));
+      document.getElementById('result-home').addEventListener('click', () => showScreen('landing'));
+
+      // ---------- receive mode: spin or envelope ----------
+      function receiveAction(type) {
+        if (!guardPlay()) return;
+        const name = document.getElementById('receive-name').value.trim() || 'Guest';
+        const reward = getRandomReward();
+        handleReveal(reward, name);
+      }
+      document.getElementById('spin-wheel-btn').addEventListener('click', () => receiveAction('spin'));
+      document.getElementById('open-envelope-btn').addEventListener('click', () => receiveAction('envelope'));
+
+      // ---------- give mode: amount selection ----------
+      document.querySelectorAll('.amount-pill').forEach(pill => {
+        pill.addEventListener('click', e => {
+          document.querySelectorAll('.amount-pill').forEach(p => p.classList.remove('selected'));
+          pill.classList.add('selected');
+          selectedFixedAmount = parseInt(pill.dataset.amount);
+          document.getElementById('generate-link-btn').disabled = false;
+        });
+      });
+
+      document.getElementById('spin-amount-btn').addEventListener('click', () => {
+        // random amount from list (including 1000 low prob)
+        const amounts = [10,20,50,100,500,1000];
+        const randomIdx = Math.floor(Math.random() * amounts.length);
+        selectedFixedAmount = amounts[randomIdx];
+        document.querySelectorAll('.amount-pill').forEach(p => p.classList.remove('selected'));
+        // highlight matching pill if exists
+        const target = document.querySelector(`.amount-pill[data-amount="${selectedFixedAmount}"]`);
+        if (target) target.classList.add('selected');
+        document.getElementById('generate-link-btn').disabled = false;
+      });
+
+      document.getElementById('generate-link-btn').addEventListener('click', () => {
+        const sender = document.getElementById('sender-name').value.trim() || 'Anonymous';
+        const msg = document.getElementById('sender-message').value.trim() || 'Eid Mubarak!';
+        if (!selectedFixedAmount) return;
+        const giftData = {
+          sender: sender,
+          amount: selectedFixedAmount,
+          message: msg
+        };
+        const json = JSON.stringify(giftData);
+        const base64 = btoa(unescape(encodeURIComponent(json))); // handle unicode
+        const url = new URL(window.location.href);
+        url.searchParams.set('data', base64);
+        const link = url.toString();
+        document.getElementById('link-preview').style.display = 'block';
+        document.getElementById('link-preview').innerText = link;
+        // optional copy? we skip for brevity but user can copy
+      });
+
+      // ---------- link detection on load ----------
+      function handleIncomingLink() {
+        const params = new URLSearchParams(window.location.search);
+        const data = params.get('data');
+        if (!data) return false;
+        try {
+          const json = decodeURIComponent(escape(atob(data))); // reverse
+          const gift = JSON.parse(json);
+          if (gift.sender && gift.amount !== undefined) {
+            incomingGift = gift;
+            document.getElementById('gift-from').innerHTML = `🧧 You received salami from <strong>${gift.sender}</strong><br><span style="font-size:1rem;">“${gift.message}”</span>`;
+            showScreen('link-receive-screen');
+            return true;
+          }
+        } catch (e) { /* invalid data */ }
+        return false;
+      }
+
+      // link receive buttons
+      document.getElementById('link-spin-btn').addEventListener('click', () => {
+        if (!incomingGift || !guardPlay()) return;
+        handleReveal(incomingGift.amount, incomingGift.sender + "'s gift");
+      });
+      document.getElementById('link-envelope-btn').addEventListener('click', () => {
+        if (!incomingGift || !guardPlay()) return;
+        handleReveal(incomingGift.amount, incomingGift.sender + "'s gift");
+      });
+
+      // ---------- result continue ----------
+      document.getElementById('result-continue').addEventListener('click', () => {
+        if (canPlayNow()) showScreen('receive-screen');
+        else showCooldownWithTimer();
+      });
+
+      // ---------- mini game (tap 5 times) ----------
+      let tapCount = 0;
+      const tapTarget = document.getElementById('tap-target');
+      const tapCounter = document.getElementById('tap-counter');
+      document.getElementById('play-minigame-btn').addEventListener('click', () => {
+        showScreen('game-screen');
+        tapCount = 0;
+        tapCounter.innerText = '0 / 5';
+      });
+      tapTarget.addEventListener('click', () => {
+        if (currentScreen !== 'game-screen') return;
+        tapCount++;
+        tapCounter.innerText = tapCount + ' / 5';
+        if (tapCount >= 5) {
+          // win
+          setExtraTry(true);
+          alert('🎉 You unlocked an extra try!');
+          showCooldownWithTimer();
+          document.getElementById('extra-try-indicator').innerText = '✨ Extra try available!';
+        }
+      });
+      document.getElementById('cancel-game').addEventListener('click', () => {
+        showCooldownWithTimer();
+      });
+
+      // cooldown extra try display
+      function refreshExtraIndicator() {
+        const ind = document.getElementById('extra-try-indicator');
+        if (getExtraTry()) ind.innerText = '⭐ Extra try ready!';
+        else ind.innerText = '';
+      }
+
+      // ---------- initialize ----------
+      window.addEventListener('load', () => {
+        if (!handleIncomingLink()) {
+          showScreen('landing');
+        }
+        // if cooldown active and we land somewhere else, ensure timer works
+        refreshExtraIndicator();
+      });
+
+      // simple back navigation from cooldown home resets extra indicator
+    })();
+  </script>
+</body>
+</html>
