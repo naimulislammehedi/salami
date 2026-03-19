@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ঈদ সেলামি – ধামাকা অফার!</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Outfit:wght@800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-light: #34d399;
+            --accent: #fbbf24;
+            --bg-dark: #022c22;
+            --danger: #ef4444;
+            --white: #ffffff;
+            --transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.2) 0%, transparent 30%),
+                radial-gradient(circle at 90% 90%, rgba(245, 158, 11, 0.1) 0%, transparent 30%);
+            color: var(--white);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            position: relative;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 5;
+        }
+
+        /* --- Animations & Background Decorations --- */
+        .floating-emoji {
+            position: fixed;
+            font-size: 2rem;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.6;
+            animation: bounce 4s ease-in-out infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            animation: slideUp 0.4s ease-out forwards;
+        }
+        .screen.active { display: flex; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Modern Components --- */
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            margin-bottom: 5px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 24px;
+            padding: 24px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            margin-top: 20px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 18px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn:active { transform: scale(0.96); }
+
+        .btn-main { background: linear-gradient(to right, #fbbf24, #f59e0b); color: #451a03; }
+        .btn-sub { background: rgba(255,255,255,0.15); color: var(--white); border: 1px solid rgba(255,255,255,0.3); }
+        .btn-wa { background: #25D366; color: white; }
+        .btn-fb { background: #1877F2; color: white; }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.3);
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+            font-family: inherit;
+        }
+        input:focus { border-color: var(--accent); }
+
+        /* --- Taobao/Pinduoduo Style Wheel --- */
+        .wheel-outer {
+            position: relative;
+            width: 330px;
+            height: 330px;
+            margin: 30px 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700, #b8860b);
+            padding: 12px;
+            box-shadow: 0 0 40px rgba(251, 191, 36, 0.6);
+        }
+
+        /* The glowing dots around the wheel */
+        .dots-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 50%;
+            border: 4px dotted #fff;
+            animation: rotateDots 10s linear infinite;
+        }
+        @keyframes rotateDots { to { transform: rotate(360deg); } }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            background: #fff;
+            border: 6px solid #fff;
+            transition: transform 4s cubic-bezier(0.1, 0, 0.1, 1);
+        }
+
+        .segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .segment-content {
+            transform: rotate(45deg) translate(20px, 20px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            font-weight: 900;
+        }
+        .segment-content .amt { font-size: 1.8rem; font-family: 'Outfit', sans-serif; line-height: 1; }
+        .segment-content .unit { font-size: 0.7rem; opacity: 0.9; }
+
+        .wheel-center-btn {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 75px; height: 75px;
+            background: radial-gradient(circle, #ef4444, #991b1b);
+            border-radius: 50%;
+            z-index: 10;
+            border: 4px solid #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            color: white;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .wheel-center-btn::after {
+            content: '';
+            position: absolute;
+            top: -25px; left: 50%;
+            transform: translateX(-50%);
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 30px solid #ef4444;
+            filter: drop-shadow(0 -2px 2px rgba(0,0,0,0.2));
+        }
+
+        /* --- Toast --- */
+        #toast {
+            position: fixed;
+            top: 40px;
+            background: var(--accent);
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="floating-emoji" style="top:10%; left:10%;">🎁</div>
+    <div class="floating-emoji" style="top:20%; right:15%;">💰</div>
+    <div class="floating-emoji" style="bottom:15%; left:12%;">🌙</div>
+
+    <div class="app-container">
+        
+        <!-- START SCREEN -->
+        <section id="screen-landing" class="screen active">
+            <h1>ঈদ সেলামি 🧧</h1>
+            <p style="opacity:0.8;">এই ঈদে তোমার জন্য থাকছে ধামাকা অফার!</p>
+            <div class="card">
+                <button class="btn btn-main" onclick="showScreen('screen-setup')">
+                    🔥 সেলামি লুট করো!
+                </button>
+                <button class="btn btn-sub" onclick="showScreen('screen-give')">
+                    💸 সেলামি দিতে চাই
+                </button>
+            </div>
+        </section>
+
+        <!-- SETUP NAME -->
+        <section id="screen-setup" class="screen">
+            <h2>তোমার নাম কি? 🤔</h2>
+            <div class="card">
+                <input type="text" id="user-name" placeholder="যেমন: মেহেদী">
+                <button class="btn btn-main" onclick="startApp()">পরের ধাপে যাও ➔</button>
+                <button class="btn btn-sub" onclick="showScreen('screen-landing')">পিছনে যাও</button>
+            </div>
+        </section>
+
+        <!-- GAME SELECT -->
+        <section id="screen-choice" class="screen">
+            <h2 id="greet">হে মেহেদী!</h2>
+            <p style="margin-bottom:20px;">আজকে তোমার ভাগ্য কেমন? দেখা যাক!</p>
+            <div class="card">
+                <button class="btn btn-main" onclick="showScreen('screen-wheel')">🎡 ম্যাজিক হুইল</button>
+                <button class="btn btn-sub" onclick="showScreen('screen-box')">🎁 সারপ্রাইজ বক্স</button>
+            </div>
+        </section>
+
+        <!-- WHEEL SCREEN -->
+        <section id="screen-wheel" class="screen">
+            <h2>চাকা ঘুরাও, টাকা জিতো! 🎡</h2>
+            <div class="wheel-outer">
+                <div class="dots-container"></div>
+                <div id="wheel" class="wheel"></div>
+                <div class="wheel-center-btn" onclick="spinNow()">SPIN</div>
+            </div>
+            <p id="spin-hint">মাঝখানে চাপ দাও!</p>
+        </section>
+
+        <!-- BOX SCREEN -->
+        <section id="screen-box" class="screen">
+            <h2>একটি বক্স খোলো! 🎁</h2>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; width:100%; margin-top:30px;">
+                <div class="card" onclick="openBox()" style="cursor:pointer; font-size:3rem; margin:0;">🎁</div>
+                <div class="card" onclick="openBox()" style="cursor:pointer; font-size:3rem; margin:0;">🎁</div>
+                <div class="card" onclick="openBox()" style="cursor:pointer; font-size:3rem; margin:0;">🎁</div>
+                <div class="card" onclick="openBox()" style="cursor:pointer; font-size:3rem; margin:0;">🎁</div>
+            </div>
+        </section>
+
+        <!-- RESULT -->
+        <section id="screen-result" class="screen">
+            <h1 id="res-title">অসাধারণ! 🎉</h1>
+            <div class="card">
+                <p id="res-msg" style="font-size:1.2rem; font-weight:600;"></p>
+                <div style="margin:20px 0; background:rgba(255,255,255,0.1); padding:20px; border-radius:20px;">
+                    <span id="res-amt" style="font-size:4rem; color:var(--accent); font-family:'Outfit';">0</span>
+                    <span style="font-size:1.5rem; color:var(--accent);">৳</span>
+                </div>
+                <p style="font-size:0.9rem; opacity:0.7;">এই টাকা দিয়ে আজকেই বিরিয়ানি হবে! 🥘</p>
+            </div>
+            
+            <div style="width:100%; margin-top:10px;">
+                <p style="font-size:0.9rem; margin-bottom:10px;">বন্ধুদের জানিয়ে দাও কত পেলে! 👇</p>
+                <button class="btn btn-wa" onclick="shareWin('wa')">WhatsApp-এ শেয়ার করো</button>
+                <button class="btn btn-fb" onclick="shareWin('fb')">Facebook-এ শেয়ার করো</button>
+            </div>
+
+            <button class="btn btn-sub" onclick="location.reload()" style="margin-top:20px;">আবার খেলবো 🔁</button>
+        </section>
+
+        <!-- GIVE MODE -->
+        <section id="screen-give" class="screen">
+            <h2>সেলামি দিয়ে হিরো হও! 😎</h2>
+            <div class="card">
+                <label style="display:block; text-align:left; font-size:0.9rem; margin-bottom:5px;">তোমার নাম</label>
+                <input type="text" id="giver-name" placeholder="যেমন: মেহেদী">
+                
+                <label style="display:block; text-align:left; font-size:0.9rem; margin-bottom:5px;">কত টাকা দিবে?</label>
+                <select id="give-val">
+                    <option value="10">১০ টাকা (চকলেট)</option>
+                    <option value="50">৫০ টাকা (নাস্তা)</option>
+                    <option value="100">১০০ টাকা (ভিআইপি! 👑)</option>
+                    <option value="random">র‍্যান্ডম (লাক টেস্ট 😈)</option>
+                </select>
+
+                <button class="btn btn-main" onclick="makeLink()">লিংক তৈরি করো ➔</button>
+                <button class="btn btn-sub" onclick="showScreen('screen-landing')">বাদ দাও</button>
+            </div>
+        </section>
+
+        <!-- SHARE -->
+        <section id="screen-share" class="screen">
+            <h2>লিংক রেডি! 🚀</h2>
+            <div class="card">
+                <p style="margin-bottom:15px; font-size:0.9rem;">বন্ধুকে পাঠিয়ে চমকে দাও!</p>
+                <button class="btn btn-wa" onclick="shareSocial('wa')">WhatsApp-এ পাঠাও</button>
+                <button class="btn btn-sub" onclick="copyLink()">📋 লিংক কপি করো</button>
+                <input type="text" id="link-box" readonly style="margin-top:15px; font-size:0.7rem; opacity:0.6;">
+            </div>
+            <button class="btn btn-sub" onclick="showScreen('screen-landing')">হোমে ফিরে যাও</button>
+        </section>
+
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        const PRIZES = [10, 20, 30, 50, 80, 100];
+        const COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+        let state = { name: "মেহেদী", spinning: false, shared: null, lastWin: 0 };
+
+        window.onload = () => {
+            renderWheel();
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('s')) {
+                try {
+                    state.shared = JSON.parse(atob(params.get('s')));
+                    showScreen('screen-setup');
+                    msg(`তুমি ${state.shared.sender}-এর কাছ থেকে সেলামি উপহার পেয়েছো!`);
+                } catch(e) {}
+            }
+        };
+
+        function renderWheel() {
+            const w = document.getElementById('wheel');
+            PRIZES.forEach((p, i) => {
+                const seg = document.createElement('div');
+                seg.className = 'segment';
+                seg.style.transform = `rotate(${i * 60}deg)`;
+                seg.style.backgroundColor = COLORS[i];
+                seg.innerHTML = `<div class="segment-content"><span class="amt">${p}</span><span class="unit">টাকা</span></div>`;
+                w.appendChild(seg);
+            });
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function msg(text) {
+            const t = document.getElementById('toast');
+            t.innerText = text;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        function startApp() {
+            state.name = document.getElementById('user-name').value.trim() || "মেহেদী";
+            document.getElementById('greet').innerText = `হে ${state.name}!`;
+            showScreen('screen-choice');
+        }
+
+        function spinNow() {
+            if (state.spinning) return;
+            state.spinning = true;
+            const w = document.getElementById('wheel');
+            const targetIdx = Math.floor(Math.random() * PRIZES.length);
+            
+            // ক্যালকুলেশন যাতে ঠিক ওই টাকাতেই থামে
+            const extraSpins = 3600; // ১০ বার ফুল স্পিন
+            const anglePerSegment = 60;
+            // টার্গেট সেগমেন্টের মাঝখানে থামানো
+            const stopAngle = extraSpins + (360 - (targetIdx * anglePerSegment + 30));
+            
+            w.style.transform = `rotate(${stopAngle}deg)`;
+            
+            setTimeout(() => finalize(PRIZES[targetIdx]), 4200);
+        }
+
+        function openBox() {
+            const win = state.shared && state.shared.amt !== 'random' ? state.shared.amt : PRIZES[Math.floor(Math.random()*PRIZES.length)];
+            finalize(win);
+        }
+
+        function finalize(amt) {
+            state.lastWin = amt;
+            document.getElementById('res-amt').innerText = amt;
+            const m = state.shared 
+                ? `ঈদ মোবারক ${state.name}! তুমি ${state.shared.sender}-এর কাছ থেকে ${amt} টাকা সেলামি পেয়েছো!`
+                : `ঈদ মোবারক ${state.name}! তুমি জিতেছো ${amt} টাকা!`;
+            document.getElementById('res-msg').innerText = m;
+            showScreen('screen-result');
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            state.spinning = false;
+        }
+
+        function makeLink() {
+            const sender = document.getElementById('giver-name').value.trim() || "মেহেদী";
+            const amt = document.getElementById('give-val').value;
+            const link = `${window.location.origin}${window.location.pathname}?s=${btoa(JSON.stringify({sender, amt}))}`;
+            document.getElementById('link-box').value = link;
+            showScreen('screen-share');
+        }
+
+        function shareSocial(type) {
+            const link = document.getElementById('link-box').value;
+            const txt = `ঈদ মোবারক! আমি তোমার জন্য একটি ঈদ সেলামি সারপ্রাইজ পাঠিয়েছি। নিতে হলে এই লিংকে ক্লিক করো: ${link}`;
+            if (type === 'wa') window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(txt)}`);
+        }
+
+        function shareWin(platform) {
+            const amt = state.lastWin;
+            const name = state.name;
+            const funnyMsgs = [
+                `বিশ্বাস করো আর নাই করো, আমি এই ঈদে ${amt} টাকা সেলামি পেয়েছি! 😎 ঈর্ষা করো না, তুমিও ট্রাই করো!`,
+                `আরে ভাই! স্পিন করে ${amt} টাকা জিতে নিলাম! ঈদটা এবার জাস্ট জমে যাবে। 🥘`,
+                `সেলামি পাওয়ার আনন্দই আলাদা! আমি ${amt} টাকা পেলাম, তোমার লাক কেমন? 🎡`,
+                `ঈদ মোবারক! লাকি হুইল ঘুরিয়ে ${amt} টাকা সেলামি পকেটে ভরলাম। 💰`
+            ];
+            const text = funnyMsgs[Math.floor(Math.random() * funnyMsgs.length)] + `\n\nলিংক: ${window.location.href.split('?')[0]}`;
+            
+            if (platform === 'wa') {
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`);
+            } else {
+                window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href.split('?')[0])}&quote=${encodeURIComponent(text)}`);
+            }
+        }
+
+        function copyLink() {
+            const el = document.getElementById('link-box');
+            el.select();
+            document.execCommand('copy');
+            msg("লিংক কপি হয়েছে! 🚀");
+        }
+    </script>
+</body>
+</html>
