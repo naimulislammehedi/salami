@@ -1,0 +1,584 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eid Salami – Give & Receive</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* style.css */
+        /* Global styles and mobile-first layout */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+            background: linear-gradient(#011, #023);
+            /* Dark festive background */
+            color: #fff;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1,
+        h2 {
+            margin: 20px 0;
+        }
+
+        /* Buttons (big and thumb-friendly) */
+        button {
+            width: 200px;
+            padding: 15px;
+            margin: 10px auto;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 8px;
+            background: #28a745;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        input,
+        textarea {
+            width: calc(100% - 40px);
+            max-width: 300px;
+            padding: 10px;
+            margin: 10px auto;
+            display: block;
+            font-size: 1em;
+            border-radius: 5px;
+            border: 1px solid #555;
+            background: #f9f9f9;
+            color: #000;
+        }
+
+        textarea {
+            height: 60px;
+        }
+
+        /* Specific button styles */
+        .fixed-amount {
+            width: 150px;
+            background: #17a2b8;
+        }
+
+        .fixed-amount:hover {
+            background: #138496;
+        }
+
+        #giveOptions button {
+            display: inline-block;
+            margin: 5px;
+        }
+
+        /* Shareable link display */
+        #linkOutput {
+            margin: 15px;
+            word-break: break-all;
+        }
+
+        /* Wheel pointer (a small triangle) */
+        #pointer {
+            position: relative;
+            margin: 0 auto;
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 25px solid #dc3545;
+            /* red arrow pointing down */
+            top: -25px;
+        }
+
+        /* Spinning wheel */
+        #wheel {
+            margin: 0 auto;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            /* Segments for 10,20,50,100,500,1000 BDT */
+            background: conic-gradient(#f0ad4e 0deg 100deg,
+                    #5bc0de 100deg 190deg,
+                    #0275d8 190deg 270deg,
+                    #d9534f 270deg 320deg,
+                    #5cb85c 320deg 350deg,
+                    #f0ad4e 350deg 360deg);
+            transition: transform 4s ease-out;
+        }
+
+        #spinHint {
+            font-size: 0.9em;
+            margin-top: 10px;
+            color: #ccc;
+        }
+
+        /* Envelope graphic */
+        #envelope {
+            position: relative;
+            width: 200px;
+            height: 120px;
+            background: #fff;
+            margin: 20px auto;
+            border-radius: 5px;
+            transform-origin: top;
+            transition: transform 1s ease;
+        }
+
+        #envelope::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            /* Draw triangular flap */
+            width: 0;
+            height: 0;
+            border-left: 100px solid transparent;
+            border-right: 100px solid transparent;
+            border-bottom: 70px solid #dc3545;
+        }
+
+        #envelope.open {
+            transform: scaleY(0);
+            /* hide envelope to simulate opening */
+        }
+
+        #resultMessage {
+            margin: 20px 0;
+        }
+
+        #cooldownScreen {
+            padding: 40px;
+        }
+
+        #cooldownText {
+            font-size: 1.1em;
+            margin: 20px 0;
+        }
+
+        /* Mini-game target circle */
+        #miniGameScreen {
+            position: relative;
+            height: 300px;
+            padding: 10px;
+        }
+
+        #target {
+            width: 50px;
+            height: 50px;
+            background: #ffc107;
+            border-radius: 50%;
+            position: absolute;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Landing Screen -->
+    <div id="landing" class="screen active">
+        <h1>🌙 Eid Salami 🌙</h1>
+        <button id="btnReceive">I want Salami</button>
+        <button id="btnGive">I want to Give</button>
+    </div>
+
+    <!-- Receive Form -->
+    <div id="receiveForm" class="screen">
+        <h2>Receive Eid Salami</h2>
+        <input type="text" id="receiverName" placeholder="Enter your name" />
+        <button id="startReceive">Next</button>
+    </div>
+
+    <!-- Give Form -->
+    <div id="giveForm" class="screen">
+        <h2>Give Eid Salami</h2>
+        <input type="text" id="senderName" placeholder="Your Name" />
+        <textarea id="senderMessage" placeholder="Optional message (Eid greetings)"></textarea>
+        <p>Select or spin for amount:</p>
+        <div id="giveOptions">
+            <button class="fixed-amount" data-amount="100">100 BDT</button>
+            <button class="fixed-amount" data-amount="200">200 BDT</button>
+            <button class="fixed-amount" data-amount="500">500 BDT</button>
+            <button id="spinGive">Spin for amount</button>
+        </div>
+        <button id="generateLink">Generate Link</button>
+        <div id="linkOutput"></div>
+    </div>
+
+    <!-- Game Options (choose spin or envelope) -->
+    <div id="gameOptions" class="screen">
+        <h2 id="gameTitle">Eid Mubarak!</h2>
+        <p id="giftMessage"></p>
+        <button id="btnSpin">Spin Wheel</button>
+        <button id="btnEnvelope">Open Envelope</button>
+    </div>
+
+    <!-- Wheel Screen -->
+    <div id="wheelContainer" class="screen">
+        <div id="pointer"></div>
+        <div id="wheel"></div>
+        <p id="spinHint">(Tap the wheel to spin)</p>
+    </div>
+
+    <!-- Envelope Screen -->
+    <div id="envelopeScreen" class="screen">
+        <div id="envelope"></div>
+        <button id="openEnvelope">Open Envelope</button>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultScreen" class="screen">
+        <h2 id="resultMessage"></h2>
+        <button id="continueBtn">Continue</button>
+    </div>
+
+    <!-- Cooldown Screen -->
+    <div id="cooldownScreen" class="screen">
+        <h2>Cooldown</h2>
+        <p id="cooldownText"></p>
+        <button id="playMini">Play Mini-Game</button>
+    </div>
+
+    <!-- Mini-Game Screen -->
+    <div id="miniGameScreen" class="screen">
+        <h2>Mini Game: Click the Circle 5 times!</h2>
+        <div id="target"></div>
+    </div>
+
+    <script>
+        // app.js
+        document.addEventListener('DOMContentLoaded', () => {
+            // Screen references
+            const screens = {
+                landing: document.getElementById('landing'),
+                receiveForm: document.getElementById('receiveForm'),
+                giveForm: document.getElementById('giveForm'),
+                gameOptions: document.getElementById('gameOptions'),
+                wheelContainer: document.getElementById('wheelContainer'),
+                envelopeScreen: document.getElementById('envelopeScreen'),
+                resultScreen: document.getElementById('resultScreen'),
+                cooldownScreen: document.getElementById('cooldownScreen'),
+                miniGameScreen: document.getElementById('miniGameScreen'),
+            };
+            // Element shortcuts
+            const btnReceive = document.getElementById('btnReceive');
+            const btnGive = document.getElementById('btnGive');
+            const startReceive = document.getElementById('startReceive');
+            const receiverNameInput = document.getElementById('receiverName');
+            const gameTitle = document.getElementById('gameTitle');
+            const giftMessage = document.getElementById('giftMessage');
+            const btnSpin = document.getElementById('btnSpin');
+            const btnEnvelope = document.getElementById('btnEnvelope');
+            const wheel = document.getElementById('wheel');
+            const envelope = document.getElementById('envelope');
+            const openEnvelopeBtn = document.getElementById('openEnvelope');
+            const resultMessage = document.getElementById('resultMessage');
+            const continueBtn = document.getElementById('continueBtn');
+            const cooldownText = document.getElementById('cooldownText');
+            const playMini = document.getElementById('playMini');
+            const target = document.getElementById('target');
+            const senderNameInput = document.getElementById('senderName');
+            const senderMessageInput = document.getElementById('senderMessage');
+            const fixedAmountButtons = document.querySelectorAll('.fixed-amount');
+            const spinGiveBtn = document.getElementById('spinGive');
+            const generateLinkBtn = document.getElementById('generateLink');
+            const linkOutput = document.getElementById('linkOutput');
+
+            // State variables
+            let currentName = '';
+            let senderName = '';
+            let giftMessageText = '';
+            let giveAmount = 0;
+            let giveMessage = '';
+            let isGiveSpin = false;
+            let tries = 0;
+            let lastTry = 0;
+
+            // Show a given screen (hide others)
+            function showScreen(id) {
+                Object.values(screens).forEach(s => s.classList.remove('active'));
+                if (screens[id]) screens[id].classList.add('active');
+            }
+
+            // Check try limit (3 tries, then 2-hour cooldown)
+            function checkTries() {
+                tries = Number(localStorage.getItem('tries') || 0);
+                lastTry = Number(localStorage.getItem('lastTry') || 0);
+                if (tries >= 3) {
+                    const now = Date.now();
+                    if (now - lastTry < 2 * 60 * 60 * 1000) {
+                        return false;
+                    } else {
+                        // Reset after cooldown
+                        localStorage.setItem('tries', '0');
+                        tries = 0;
+                        return true;
+                    }
+                }
+                return true;
+            }
+            function incrementTries() {
+                tries = Number(localStorage.getItem('tries') || 0) + 1;
+                localStorage.setItem('tries', String(tries));
+                if (tries >= 3) {
+                    localStorage.setItem('lastTry', Date.now());
+                }
+            }
+
+            // Countdown for cooldown screen
+            function startCooldownTimer() {
+                const interval = setInterval(() => {
+                    lastTry = Number(localStorage.getItem('lastTry') || 0);
+                    const now = Date.now();
+                    const diff = 2 * 60 * 60 * 1000 - (now - lastTry);
+                    if (diff <= 0) {
+                        clearInterval(interval);
+                        showScreen('landing');
+                        return;
+                    }
+                    const minutes = Math.floor(diff / 60000);
+                    const seconds = Math.floor((diff % 60000) / 1000);
+                    cooldownText.textContent = `Please wait: ${minutes}:${seconds.toString().padStart(2, '0')} minutes`;
+                }, 1000);
+            }
+
+            // Mini-game: click target 5 times
+            let miniCount = 0;
+            function moveTarget() {
+                const parent = document.getElementById('miniGameScreen');
+                const maxX = parent.clientWidth - target.clientWidth;
+                const maxY = parent.clientHeight - target.clientHeight - 50; // leave space
+                const x = Math.random() * maxX;
+                const y = Math.random() * maxY;
+                target.style.left = x + 'px';
+                target.style.top = y + 'px';
+            }
+            target.addEventListener('click', () => {
+                miniCount++;
+                if (miniCount < 5) {
+                    moveTarget();
+                } else {
+                    alert("Congratulations! You earned an extra try!");
+                    // Grant one extra try
+                    if (tries >= 3) {
+                        localStorage.setItem('tries', '2');
+                    }
+                    showScreen('landing');
+                }
+            });
+
+            // Helper to encode/decode Base64 JSON
+            function encodeData(data) {
+                return btoa(JSON.stringify(data));
+            }
+            function decodeData(str) {
+                try {
+                    return JSON.parse(atob(str));
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            // Generate shareable link
+            generateLinkBtn.addEventListener('click', () => {
+                senderName = senderNameInput.value.trim();
+                giveMessage = senderMessageInput.value.trim();
+                if (!senderName) {
+                    alert("Please enter your name!");
+                    return;
+                }
+                if (!giveAmount) {
+                    alert("Please select or spin for an amount!");
+                    return;
+                }
+                const data = { sender: senderName, amount: giveAmount, message: giveMessage };
+                const encoded = encodeData(data);
+                const url = window.location.origin + window.location.pathname + '?data=' + encodeURIComponent(encoded);
+                linkOutput.innerHTML = `<p>Share this link: <a href="${url}" target="_blank">${url}</a></p>`;
+            });
+            // Fixed-amount selection in Give mode
+            fixedAmountButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    fixedAmountButtons.forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    giveAmount = Number(btn.getAttribute('data-amount'));
+                });
+            });
+            // Spin for amount in Give mode
+            spinGiveBtn.addEventListener('click', () => {
+                if (!senderNameInput.value.trim()) {
+                    alert("Please enter your name first!");
+                    return;
+                }
+                senderName = senderNameInput.value.trim();
+                giveMessage = senderMessageInput.value.trim();
+                isGiveSpin = true;
+                showScreen('wheelContainer');
+                // Reset wheel rotation
+                wheel.style.transform = 'rotate(0deg)';
+            });
+
+            // Landing buttons
+            btnReceive.addEventListener('click', () => {
+                if (!checkTries()) {
+                    showScreen('cooldownScreen');
+                    startCooldownTimer();
+                    return;
+                }
+                showScreen('receiveForm');
+            });
+            btnGive.addEventListener('click', () => {
+                showScreen('giveForm');
+            });
+            startReceive.addEventListener('click', () => {
+                const name = receiverNameInput.value.trim();
+                if (name === '') {
+                    alert("Please enter your name!");
+                    return;
+                }
+                currentName = name;
+                giftMessageText = '';
+                gameTitle.textContent = `Eid Mubarak, ${currentName}!`;
+                giftMessage.textContent = "";
+                showScreen('gameOptions');
+            });
+
+            // Spin/Envelope choice in Receive mode
+            btnSpin.addEventListener('click', () => {
+                if (!checkTries()) {
+                    showScreen('cooldownScreen');
+                    startCooldownTimer();
+                    return;
+                }
+                incrementTries();
+                showScreen('wheelContainer');
+                wheel.style.transform = 'rotate(0deg)';
+            });
+            btnEnvelope.addEventListener('click', () => {
+                if (!checkTries()) {
+                    showScreen('cooldownScreen');
+                    startCooldownTimer();
+                    return;
+                }
+                incrementTries();
+                showScreen('envelopeScreen');
+            });
+
+            // Wheel spin logic
+            let spinAngle = 0;
+            wheel.addEventListener('click', () => {
+                // Prevent multi-spinning
+                wheel.style.pointerEvents = 'none';
+                spinAngle = Math.random() * 360 + 720; // spin multiple times
+                wheel.style.transform = `rotate(${spinAngle}deg)`;
+            });
+            wheel.addEventListener('transitionend', () => {
+                const finalAngle = spinAngle % 360;
+                let value;
+                if (finalAngle >= 350 || finalAngle < 0) {
+                    value = 1000;
+                } else if (finalAngle >= 320) {
+                    value = 500;
+                } else if (finalAngle >= 270) {
+                    value = 100;
+                } else if (finalAngle >= 190) {
+                    value = 50;
+                } else if (finalAngle >= 100) {
+                    value = 20;
+                } else {
+                    value = 10;
+                }
+                // 20% chance to get 0 instead of 10
+                if (value === 10 && Math.random() < 0.2) {
+                    value = 0;
+                }
+                if (isGiveSpin) {
+                    giveAmount = value;
+                    alert("Spin result: " + (value > 0 ? value + " BDT" : "No salami (0 BDT)"));
+                    isGiveSpin = false;
+                    showScreen('giveForm');
+                } else {
+                    displayResult(value, senderName);
+                }
+                wheel.style.pointerEvents = 'auto';
+            });
+
+            // Envelope opening logic
+            openEnvelopeBtn.addEventListener('click', () => {
+                envelope.classList.add('open');
+                setTimeout(() => {
+                    // Random reward for envelope (simulate similar probabilities)
+                    let arr = [10, 20, 50, 100, 500, 1000];
+                    let value = arr[Math.floor(Math.random() * arr.length)];
+                    if (Math.random() < 0.1) value = 1000; // increase chance for big
+                    if (value === 10 && Math.random() < 0.2) {
+                        value = 0;
+                    }
+                    displayResult(value, senderName);
+                }, 800);
+            });
+
+            // Show the result message
+            function displayResult(value, sender) {
+                let msg;
+                if (value > 0) {
+                    if (sender) {
+                        msg = `Eid Mubarak! You got ${value} BDT from ${sender}.`;
+                    } else {
+                        msg = `Eid Mubarak, ${currentName}! You got ${value} BDT.`;
+                    }
+                } else {
+                    if (sender) {
+                        msg = `Oh no! ${sender} gave you 0 BDT (no salami).`;
+                    } else {
+                        msg = `Oh no, ${currentName}! You got 0 BDT (no salami).`;
+                    }
+                }
+                resultMessage.textContent = msg;
+                showScreen('resultScreen');
+            }
+
+            continueBtn.addEventListener('click', () => {
+                showScreen('landing');
+            });
+
+            // Check for shareable link data on load
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('data')) {
+                const data = decodeData(decodeURIComponent(params.get('data')));
+                if (data) {
+                    senderName = data.sender;
+                    giveAmount = data.amount;
+                    giftMessageText = data.message;
+                    gameTitle.textContent = `You received salami from ${senderName}!`;
+                    if (giftMessageText) {
+                        giftMessage.textContent = giftMessageText;
+                    }
+                    showScreen('gameOptions');
+                }
+            }
+        });
+
+    </script>
+</body>
+
+</html>

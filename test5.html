@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eid Salami</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            text-align: center;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+        }
+
+        .active {
+            display: block;
+        }
+
+        h1,
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        button {
+            display: block;
+            margin: 10px auto;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        input {
+            display: block;
+            margin: 10px auto;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            width: 80%;
+        }
+
+        .actions button {
+            background: gold;
+            color: black;
+        }
+
+        #playBtn {
+            font-size: 20px;
+            background: limegreen;
+        }
+
+        #result {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LANDING -->
+    <section id="landing" class="screen active">
+        <h1>🌙 Eid Salami</h1>
+        <button id="btnReceive">I want Salami</button>
+        <button id="btnGive">I want to Give</button>
+    </section>
+
+    <!-- RECEIVE -->
+    <section id="receive" class="screen">
+        <h2>Enter Your Name</h2>
+        <input type="text" id="userName" placeholder="Your name" />
+        <div class="actions">
+            <button onclick="startGame('spin')">🎡 Spin Wheel</button>
+            <button onclick="startGame('envelope')">✉️ Open Envelope</button>
+        </div>
+    </section>
+
+    <!-- GIVE -->
+    <section id="give" class="screen">
+        <h2>Send Salami</h2>
+        <input type="text" id="senderName" placeholder="Your name" />
+        <input type="text" id="message" placeholder="Optional message" />
+
+        <div class="actions">
+            <button onclick="setAmount(100)">100 BDT</button>
+            <button onclick="setAmount(500)">500 BDT</button>
+            <button onclick="spinForAmount()">🎡 Spin Amount</button>
+        </div>
+
+        <button onclick="generateLink()">Generate Link</button>
+        <p id="shareLink"></p>
+    </section>
+
+    <!-- GAME -->
+    <section id="game" class="screen">
+        <h2 id="gameTitle"></h2>
+        <button id="playBtn" onclick="playGame()">PLAY</button>
+    </section>
+
+    <!-- RESULT -->
+    <section id="result" class="screen">
+        <h2 id="resultText"></h2>
+        <button onclick="goHome()">Back Home</button>
+    </section>
+
+    <!-- COOLDOWN -->
+    <section id="cooldown" class="screen">
+        <h2>⏳ Wait</h2>
+        <p id="timer"></p>
+        <button onclick="miniGame()">Play Mini Game</button>
+    </section>
+
+    <script>
+        // ---------- STATE ----------
+        let currentMode = "";
+        let selectedAmount = null;
+
+        // ---------- SCREEN CONTROL ----------
+        function showScreen(id) {
+            document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+        }
+
+        // ---------- NAVIGATION ----------
+        document.getElementById("btnReceive").onclick = () => showScreen("receive");
+        document.getElementById("btnGive").onclick = () => showScreen("give");
+
+        // ---------- TRY LIMIT ----------
+        const MAX_TRIES = 3;
+        const COOLDOWN = 2 * 60 * 60 * 1000;
+
+        function getData() {
+            return JSON.parse(localStorage.getItem("eidData")) || { tries: 0, last: 0 };
+        }
+
+        function saveData(data) {
+            localStorage.setItem("eidData", JSON.stringify(data));
+        }
+
+        function canPlay() {
+            let data = getData();
+
+            if (data.tries < MAX_TRIES) return true;
+
+            let now = Date.now();
+            if (now - data.last > COOLDOWN) {
+                data.tries = 0;
+                saveData(data);
+                return true;
+            }
+
+            showCooldown(data.last);
+            return false;
+        }
+
+        function recordPlay() {
+            let data = getData();
+            data.tries++;
+            data.last = Date.now();
+            saveData(data);
+        }
+
+        // ---------- COOLDOWN ----------
+        function showCooldown(last) {
+            showScreen("cooldown");
+
+            let interval = setInterval(() => {
+                let remaining = COOLDOWN - (Date.now() - last);
+                if (remaining <= 0) {
+                    clearInterval(interval);
+                    showScreen("landing");
+                }
+
+                let mins = Math.floor(remaining / 60000);
+                let secs = Math.floor((remaining % 60000) / 1000);
+                document.getElementById("timer").innerText =
+                    `${mins}m ${secs}s remaining`;
+            }, 1000);
+        }
+
+        // ---------- GAME ----------
+        function startGame(type) {
+            if (!canPlay()) return;
+
+            currentMode = type;
+            showScreen("game");
+            document.getElementById("gameTitle").innerText =
+                type === "spin" ? "🎡 Spin the Wheel!" : "✉️ Open Envelope!";
+        }
+
+        function playGame() {
+            recordPlay();
+
+            let reward = getReward();
+
+            let name = document.getElementById("userName").value || "Friend";
+
+            showScreen("result");
+            document.getElementById("resultText").innerText =
+                `Eid Mubarak ${name}! You got ${reward} BDT 🎉`;
+        }
+
+        // ---------- REWARD SYSTEM ----------
+        function getReward() {
+            let rand = Math.random();
+
+            if (rand < 0.05) return 1000;
+            if (rand < 0.15) return 500;
+            if (rand < 0.35) return 100;
+            if (rand < 0.6) return 50;
+            if (rand < 0.85) return 20;
+            if (rand < 0.95) return 10;
+            return 0; // funny case
+        }
+
+        // ---------- GIVE MODE ----------
+        function setAmount(amount) {
+            selectedAmount = amount;
+        }
+
+        function spinForAmount() {
+            selectedAmount = getReward();
+            alert("Amount selected: " + selectedAmount);
+        }
+
+        function generateLink() {
+            let sender = document.getElementById("senderName").value;
+            let message = document.getElementById("message").value;
+
+            let data = {
+                sender,
+                amount: selectedAmount,
+                message
+            };
+
+            let encoded = btoa(JSON.stringify(data));
+            let url = window.location.origin + "?gift=" + encoded;
+
+            document.getElementById("shareLink").innerText = url;
+        }
+
+        // ---------- LINK HANDLING ----------
+        function checkGift() {
+            let params = new URLSearchParams(window.location.search);
+            let gift = params.get("gift");
+
+            if (!gift) return;
+
+            let data = JSON.parse(atob(gift));
+
+            showScreen("game");
+            document.getElementById("gameTitle").innerText =
+                `🎁 ${data.sender} sent you salami!`;
+
+            document.getElementById("playBtn").onclick = () => {
+                showScreen("result");
+                document.getElementById("resultText").innerText =
+                    `You received ${data.amount} BDT from ${data.sender} 🎉`;
+            };
+        }
+
+        checkGift();
+
+        // ---------- MINI GAME ----------
+        function miniGame() {
+            let clicks = 0;
+
+            alert("Click OK 10 times fast to win extra try!");
+
+            let interval = setInterval(() => {
+                clicks++;
+                if (clicks >= 10) {
+                    clearInterval(interval);
+
+                    let data = getData();
+                    data.tries = Math.max(0, data.tries - 1);
+                    saveData(data);
+
+                    alert("You earned 1 extra try!");
+                    showScreen("landing");
+                }
+            }, 200);
+        }
+
+        // ---------- HOME ----------
+        function goHome() {
+            showScreen("landing");
+        }
+    </script>
+</body>
+
+</html>

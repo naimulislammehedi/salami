@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eid Salami – Give & Receive Experience</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #065f46; /* Deep Emerald */
+            --primary-light: #10b981;
+            --accent: #fbbf24; /* Golden Yellow */
+            --bg-dark: #022c22;
+            --text-light: #f3f4f6;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(6, 95, 70, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.1) 0%, transparent 40%);
+            color: var(--text-light);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- UI Components --- */
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            position: relative;
+            padding: 20px;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .app-container::-webkit-scrollbar { display: none; }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.5s ease forwards;
+            min-height: 80vh;
+            justify-content: center;
+        }
+
+        .screen.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:active { transform: scale(0.95); }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-light);
+            color: var(--primary-light);
+        }
+        .btn-accent {
+            background: var(--accent);
+            color: var(--bg-dark);
+        }
+
+        /* --- Cards & Inputs --- */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 24px;
+            width: 100%;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* --- The Spin Wheel --- */
+        .wheel-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 20px auto;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid var(--accent);
+            position: relative;
+            overflow: hidden;
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+            background: conic-gradient(
+                #065f46 0deg 60deg,
+                #047857 60deg 120deg,
+                #065f46 120deg 180deg,
+                #047857 180deg 240deg,
+                #065f46 240deg 300deg,
+                #047857 300deg 360deg
+            );
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 40px;
+            background: var(--accent);
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 10;
+        }
+
+        /* --- Envelope --- */
+        .envelope-wrapper {
+            perspective: 1000px;
+            cursor: pointer;
+            margin: 40px 0;
+        }
+        .envelope {
+            width: 200px;
+            height: 130px;
+            background: #b91c1c;
+            position: relative;
+            border-radius: 0 0 10px 10px;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: -70px;
+            left: 0;
+            border-left: 100px solid transparent;
+            border-right: 100px solid transparent;
+            border-bottom: 75px solid #991b1b;
+            transition: transform 0.5s 0.3s;
+            transform-origin: bottom;
+        }
+        .envelope.open::before { transform: rotateX(180deg); }
+        .salami-paper {
+            position: absolute;
+            width: 170px;
+            height: 100px;
+            background: #fff;
+            left: 15px;
+            top: 10px;
+            z-index: -1;
+            transition: transform 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #111;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .envelope.open .salami-paper { transform: translateY(-80px); }
+
+        /* --- Cooldown Timer --- */
+        #cooldown-timer {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 20px 0;
+        }
+
+        /* --- Decorations --- */
+        .lantern { position: absolute; width: 40px; opacity: 0.6; pointer-events: none; }
+        .lantern-l { top: 20px; left: 10px; }
+        .lantern-r { top: 60px; right: 10px; }
+
+        .hidden { display: none !important; }
+
+        /* --- Toast Notification --- */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.95);
+            color: #111;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Background Decor -->
+        <svg class="lantern lantern-l" viewBox="0 0 24 24" fill="var(--accent)"><path d="M12,2L9,5H15L12,2M8,6V18H16V6H8M12,8A2,2 0 0,1 14,10A2,2 0 0,1 12,12A2,2 0 0,1 10,10A2,2 0 0,1 12,8M12,14A2,2 0 0,1 14,16A2,2 0 0,1 12,18A2,2 0 0,1 10,16A2,2 0 0,1 12,14M12,22L15,19H9L12,22Z" /></svg>
+        <svg class="lantern lantern-r" viewBox="0 0 24 24" fill="var(--accent)"><path d="M12,2L9,5H15L12,2M8,6V18H16V6H8M12,8A2,2 0 0,1 14,10A2,2 0 0,1 12,12A2,2 0 0,1 10,10A2,2 0 0,1 12,8M12,14A2,2 0 0,1 14,16A2,2 0 0,1 12,18A2,2 0 0,1 10,16A2,2 0 0,1 12,14M12,22L15,19H9L12,22Z" /></svg>
+
+        <!-- 1. LANDING SCREEN -->
+        <section id="screen-landing" class="screen active">
+            <h1>Eid Salami</h1>
+            <p class="subtitle">Spread Joy, Give & Receive!</p>
+            <div class="card">
+                <button class="btn" onclick="showScreen('screen-receive-setup')">
+                    🧧 I want Salami
+                </button>
+                <button class="btn btn-outline" onclick="showScreen('screen-give-setup')">
+                    🤝 I want to Give
+                </button>
+            </div>
+            <p style="font-size: 0.8rem; opacity: 0.5;">Maximum 3 tries allowed.</p>
+        </section>
+
+        <!-- 2. RECEIVE SETUP -->
+        <section id="screen-receive-setup" class="screen">
+            <h2>Welcome!</h2>
+            <p class="subtitle">Enter your name to start</p>
+            <div class="card">
+                <label>Your Name</label>
+                <input type="text" id="receiver-name-input" placeholder="e.g. Arif">
+                <button class="btn btn-accent" onclick="startReceiving()">Next</button>
+                <button class="btn btn-outline" onclick="showScreen('screen-landing')">Back</button>
+            </div>
+        </section>
+
+        <!-- 3. GAME CHOICE -->
+        <section id="screen-game-choice" class="screen">
+            <h2 id="welcome-msg">Hi!</h2>
+            <p class="subtitle">Choose your luck factor</p>
+            <div class="card">
+                <button class="btn" onclick="openGame('wheel')">🎡 Spin the Wheel</button>
+                <button class="btn" onclick="openGame('envelope')">✉️ Open Envelope</button>
+            </div>
+        </section>
+
+        <!-- 4. GAME SCREEN: WHEEL -->
+        <section id="screen-game-wheel" class="screen">
+            <h2>Spin to Win!</h2>
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <div id="main-wheel" class="wheel"></div>
+            </div>
+            <button id="spin-btn" class="btn btn-accent" onclick="spinWheel()">SPIN NOW</button>
+        </section>
+
+        <!-- 5. GAME SCREEN: ENVELOPE -->
+        <section id="screen-game-envelope" class="screen">
+            <h2>Pick an Envelope</h2>
+            <div class="envelope-wrapper" onclick="openEnvelope()">
+                <div id="main-envelope" class="envelope">
+                    <div id="envelope-text" class="salami-paper">???</div>
+                </div>
+            </div>
+            <p id="env-instruction">Tap the envelope to reveal!</p>
+        </section>
+
+        <!-- 6. RESULT SCREEN -->
+        <section id="screen-result" class="screen">
+            <h1 id="result-title">🎉 Eid Mubarak!</h1>
+            <div class="card">
+                <p id="result-message" style="font-size: 1.2rem; margin-bottom: 10px;"></p>
+                <h2 id="result-amount" style="font-size: 3rem; color: var(--accent);"></h2>
+            </div>
+            <button class="btn btn-accent" onclick="location.reload()">Try Again</button>
+            <button class="btn btn-outline" onclick="showScreen('screen-landing')">Home</button>
+        </section>
+
+        <!-- 7. GIVE SETUP -->
+        <section id="screen-give-setup" class="screen">
+            <h2>Create Salami</h2>
+            <div class="card">
+                <label>Your Name (Sender)</label>
+                <input type="text" id="sender-name" placeholder="Your name">
+                
+                <label>Amount (BDT)</label>
+                <select id="give-amount-select" style="width:100%; padding:15px; margin-bottom:15px; border-radius:12px; background:rgba(0,0,0,0.2); color:white;">
+                    <option value="10">10 BDT</option>
+                    <option value="50">50 BDT</option>
+                    <option value="100">100 BDT</option>
+                    <option value="500">500 BDT</option>
+                    <option value="1000">1000 BDT (VIP)</option>
+                    <option value="random">Randomize for them!</option>
+                </select>
+
+                <label>Message (Optional)</label>
+                <input type="text" id="give-message" placeholder="e.g. Happy Eid!">
+
+                <button class="btn btn-accent" onclick="generateLink()">Generate Link</button>
+                <button class="btn btn-outline" onclick="showScreen('screen-landing')">Back</button>
+            </div>
+        </section>
+
+        <!-- 8. SHARE LINK SCREEN -->
+        <section id="screen-share" class="screen">
+            <h2>Link Ready!</h2>
+            <div class="card">
+                <p style="font-size: 0.9rem; margin-bottom: 10px;">Copy and send this to your friends:</p>
+                <input type="text" id="share-url-display" readonly>
+                <button class="btn btn-accent" onclick="copyLink()">📋 Copy Link</button>
+            </div>
+            <button class="btn btn-outline" onclick="showScreen('screen-landing')">Home</button>
+        </section>
+
+        <!-- 9. COOLDOWN SCREEN -->
+        <section id="screen-cooldown" class="screen">
+            <h2>Wait a bit!</h2>
+            <p class="subtitle">You've reached your try limit.</p>
+            <div class="card">
+                <div id="cooldown-timer">00:00</div>
+                <p>Come back later for more luck!</p>
+            </div>
+            <button class="btn btn-accent" onclick="playMiniGame()">Unlock Try (Mini Game)</button>
+        </section>
+
+        <!-- 10. MINI GAME SCREEN -->
+        <section id="screen-minigame" class="screen">
+            <h2>Catch the Moon!</h2>
+            <p class="subtitle">Tap the moon 10 times quickly!</p>
+            <div id="game-target" style="font-size: 3rem; cursor: pointer; transition: 0.2s;">🌙</div>
+            <div id="game-score" style="margin-top:20px; font-size: 1.5rem;">Score: 0</div>
+        </section>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">Message here</div>
+
+    <script>
+        /* --- STATE MANAGEMENT --- */
+        let state = {
+            currentReceiver: "",
+            tries: 0,
+            lastTryTime: 0,
+            isSpinning: false,
+            isOpening: false,
+            sharedData: null, // If coming from a link
+            gameScore: 0
+        };
+
+        const COOLDOWN_MS = 2 * 60 * 60 * 1000; // 2 Hours
+        const MAX_TRIES = 3;
+        const REWARDS = [10, 20, 50, 100, 500, 1000];
+
+        /* --- INITIALIZATION --- */
+        window.addEventListener('load', () => {
+            loadState();
+            checkSharedLink();
+            startCooldownTimer();
+        });
+
+        function loadState() {
+            const saved = localStorage.getItem('eid_salami_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state.tries = parsed.tries || 0;
+                state.lastTryTime = parsed.lastTryTime || 0;
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('eid_salami_state', JSON.stringify({
+                tries: state.tries,
+                lastTryTime: state.lastTryTime
+            }));
+        }
+
+        function checkSharedLink() {
+            const params = new URLSearchParams(window.location.search);
+            const data = params.get('s');
+            if (data) {
+                try {
+                    const decoded = JSON.parse(atob(data));
+                    state.sharedData = decoded;
+                    // Directly move to interaction for receiver
+                    showScreen('screen-receive-setup');
+                    document.getElementById('receiver-name-input').placeholder = "Enter name to receive from " + decoded.sender;
+                } catch (e) {
+                    console.error("Invalid share link");
+                }
+            }
+        }
+
+        /* --- UI CONTROLS --- */
+        function showScreen(screenId) {
+            // Check cooldown for receiving screens
+            if (['screen-receive-setup', 'screen-game-choice', 'screen-game-wheel', 'screen-game-envelope'].includes(screenId)) {
+                if (isCooldownActive()) {
+                    screenId = 'screen-cooldown';
+                }
+            }
+
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        /* --- LOGIC: RECEIVE --- */
+        function startReceiving() {
+            const name = document.getElementById('receiver-name-input').value.trim();
+            if (!name) return showToast("Please enter your name!");
+            state.currentReceiver = name;
+            document.getElementById('welcome-msg').innerText = `Hi, ${name}!`;
+            showScreen('screen-game-choice');
+        }
+
+        function openGame(type) {
+            if (type === 'wheel') showScreen('screen-game-wheel');
+            else showScreen('screen-game-envelope');
+        }
+
+        function spinWheel() {
+            if (state.isSpinning) return;
+            state.isSpinning = true;
+            
+            const wheel = document.getElementById('main-wheel');
+            const randomRotation = 1800 + Math.floor(Math.random() * 360);
+            wheel.style.transform = `rotate(${randomRotation}deg)`;
+
+            setTimeout(() => {
+                const finalAmount = calculateReward();
+                completeTry(finalAmount);
+            }, 4000);
+        }
+
+        function openEnvelope() {
+            if (state.isOpening) return;
+            state.isOpening = true;
+            
+            const env = document.getElementById('main-envelope');
+            env.classList.add('open');
+
+            setTimeout(() => {
+                const finalAmount = calculateReward();
+                document.getElementById('envelope-text').innerText = `${finalAmount} BDT`;
+                setTimeout(() => completeTry(finalAmount), 1000);
+            }, 800);
+        }
+
+        function calculateReward() {
+            if (state.sharedData && state.sharedData.amount !== 'random') {
+                return state.sharedData.amount;
+            }
+            
+            // Random rewards with probabilities
+            const rand = Math.random();
+            if (rand < 0.05) return 1000; // 5%
+            if (rand < 0.15) return 500;  // 10%
+            if (rand < 0.40) return 100;  // 25%
+            if (rand < 0.70) return 50;   // 30%
+            if (rand < 0.95) return 20;   // 25%
+            return 10;                    // 5%
+        }
+
+        function completeTry(amount) {
+            state.tries++;
+            state.lastTryTime = Date.now();
+            saveState();
+
+            // Result Display
+            const msg = state.sharedData 
+                ? `${state.sharedData.sender} says: "${state.sharedData.msg || 'Eid Mubarak!'}"`
+                : getRandomFunnyMsg();
+            
+            document.getElementById('result-message').innerText = msg;
+            document.getElementById('result-amount').innerText = `${amount} BDT`;
+            
+            showScreen('screen-result');
+            triggerConfetti();
+        }
+
+        function getRandomFunnyMsg() {
+            const msgs = [
+                "Don't spend it all in one place!",
+                "Treat yourself to some Biryani!",
+                "You're rich now! (kinda)",
+                "Luck was on your side!",
+                "Use it wisely, or don't. It's Eid!"
+            ];
+            return msgs[Math.floor(Math.random() * msgs.length)];
+        }
+
+        /* --- LOGIC: GIVE --- */
+        function generateLink() {
+            const sender = document.getElementById('sender-name').value.trim();
+            const amount = document.getElementById('give-amount-select').value;
+            const msg = document.getElementById('give-message').value.trim();
+
+            if (!sender) return showToast("Sender name required!");
+
+            const payload = {
+                sender: sender,
+                amount: amount,
+                msg: msg,
+                t: Date.now()
+            };
+
+            const encoded = btoa(JSON.stringify(payload));
+            const url = `${window.location.origin}${window.location.pathname}?s=${encoded}`;
+            
+            document.getElementById('share-url-display').value = url;
+            showScreen('screen-share');
+        }
+
+        function copyLink() {
+            const copyText = document.getElementById("share-url-display");
+            copyText.select();
+            document.execCommand("copy");
+            showToast("Link Copied!");
+        }
+
+        /* --- COOLDOWN SYSTEM --- */
+        function isCooldownActive() {
+            if (state.tries < MAX_TRIES) return false;
+            const elapsed = Date.now() - state.lastTryTime;
+            return elapsed < COOLDOWN_MS;
+        }
+
+        function startCooldownTimer() {
+            const timerEl = document.getElementById('cooldown-timer');
+            setInterval(() => {
+                if (isCooldownActive()) {
+                    const remaining = COOLDOWN_MS - (Date.now() - state.lastTryTime);
+                    const minutes = Math.floor(remaining / 60000);
+                    const seconds = Math.floor((remaining % 60000) / 1000);
+                    timerEl.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                } else if (state.tries >= MAX_TRIES) {
+                    // Reset if cooldown passed
+                    state.tries = 0;
+                    saveState();
+                    if (document.getElementById('screen-cooldown').classList.contains('active')) {
+                        showScreen('screen-landing');
+                    }
+                }
+            }, 1000);
+        }
+
+        /* --- MINI GAME --- */
+        function playMiniGame() {
+            showScreen('screen-minigame');
+            state.gameScore = 0;
+            const target = document.getElementById('game-target');
+            const scoreDisplay = document.getElementById('game-score');
+
+            target.onclick = () => {
+                state.gameScore++;
+                scoreDisplay.innerText = `Score: ${state.gameScore}`;
+                
+                // Jump to random position
+                const x = Math.random() * 80 + 10;
+                const y = Math.random() * 60 + 20;
+                target.style.position = 'absolute';
+                target.style.left = x + '%';
+                target.style.top = y + '%';
+
+                if (state.gameScore >= 10) {
+                    showToast("Lucky! One try unlocked!");
+                    state.tries = Math.max(0, state.tries - 1);
+                    saveState();
+                    setTimeout(() => showScreen('screen-landing'), 1000);
+                }
+            };
+        }
+
+        /* --- VIBE: CONFETTI --- */
+        function triggerConfetti() {
+            const duration = 3 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#fbbf24', '#065f46', '#ffffff']
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#fbbf24', '#065f46', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+    </script>
+</body>
+</html>
