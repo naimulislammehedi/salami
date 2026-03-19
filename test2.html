@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Eid Salami · Give & Receive</title>
+    <style>
+        /* === style.css === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b2a1f 0%, #1c3e2d 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 2px #f4e3b1 inset;
+            padding: 24px 16px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #f8d48c;
+        }
+
+        /* moon & lantern decorative */
+        .app::before {
+            content: "🌙✨";
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 2.2rem;
+            opacity: 0.4;
+            transform: rotate(15deg);
+        }
+        .app::after {
+            content: "🏮🏮";
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            gap: 22px;
+            transition: opacity 0.3s ease;
+            opacity: 0;
+        }
+        .screen.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        h1, h2 {
+            color: #f9eac3;
+            text-shadow: 2px 2px 0 #7a4f2e;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        h1 { font-size: 2rem; }
+        h2 { font-size: 1.6rem; }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 16px 0;
+        }
+
+        button, .big-btn {
+            background: #fad87a;
+            border: none;
+            border-radius: 60px;
+            padding: 18px 12px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2d4f3c;
+            box-shadow: 0 8px 0 #a75f2c, 0 10px 20px rgba(0,0,0,0.3);
+            transition: all 0.08s linear;
+            cursor: pointer;
+            text-align: center;
+            border: 2px solid #ffcd7e;
+            line-height: 1.2;
+        }
+        button:active, .big-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #a75f2c, 0 8px 12px rgba(0,0,0,0.2);
+        }
+        button:disabled {
+            opacity: 0.5;
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #7b4a28;
+            pointer-events: none;
+        }
+
+        .input-field {
+            background: #fcf3da;
+            border-radius: 40px;
+            padding: 16px 20px;
+            font-size: 1.2rem;
+            border: 3px solid #b9763a;
+            width: 100%;
+            outline: none;
+            color: #1f3b2b;
+            font-weight: 500;
+        }
+
+        .option-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .option-card {
+            background: #d4af6c;
+            border-radius: 40px;
+            padding: 20px 10px;
+            flex: 1 1 120px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1e3b2a;
+            box-shadow: 0 5px 0 #7b4a28;
+            border: 2px solid #ffd78c;
+            cursor: pointer;
+            transition: 0.06s linear;
+        }
+        .option-card:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+        .option-card.selected {
+            background: #fccf7c;
+            box-shadow: 0 0 0 3px #ffb347;
+        }
+
+        .reward-box {
+            background: #ffe5b4;
+            border-radius: 50px;
+            padding: 32px 16px;
+            text-align: center;
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #1e5128;
+            border: 4px dashed #e68a2e;
+            margin: 20px 0;
+            word-break: break-word;
+        }
+
+        .share-link {
+            background: #2a5038;
+            padding: 16px;
+            border-radius: 30px;
+            color: #f9e485;
+            font-size: 1rem;
+            word-break: break-all;
+            border: 2px solid #ffb756;
+        }
+
+        .counter {
+            font-size: 1.2rem;
+            background: #271f10;
+            padding: 12px;
+            border-radius: 40px;
+            color: #fad66d;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .game-area {
+            background: #17502d;
+            border-radius: 50px;
+            padding: 20px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        #gameTarget {
+            width: 80px;
+            height: 80px;
+            background: #ffd966;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            box-shadow: 0 8px 0 #a7581c;
+            cursor: pointer;
+            transition: 0.05s linear;
+            user-select: none;
+        }
+        #gameTarget:active { transform: scale(0.9); }
+
+        .funny-msg {
+            background: #c7a252;
+            border-radius: 30px;
+            padding: 14px;
+            color: #052010;
+            font-style: italic;
+            font-size: 1.2rem;
+        }
+
+        .hidden { display: none; }
+        .flex { display: flex; }
+        .text-small { font-size: 1rem; }
+
+        /* confetti canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- all screens -->
+        <div id="screen-landing" class="screen active">
+            <h1>🌙 Eid Salami 🏮</h1>
+            <div style="text-align: center; color: #f7e27b;">give & receive joy</div>
+            <div class="btn-group">
+                <button id="btnIWantSalami">💰 I want Salami</button>
+                <button id="btnIGive">✨ I want to Give</button>
+            </div>
+            <div class="funny-msg" id="landingFunny">"Eidi comes to those who click!"</div>
+        </div>
+
+        <!-- receive: enter name -->
+        <div id="screen-receive-name" class="screen">
+            <h2>🙋 Your name</h2>
+            <input type="text" id="receiveName" class="input-field" placeholder="e.g. Amina" autocomplete="off">
+            <button id="receiveNameNext">Next →</button>
+            <button class="back-to-landing" style="background:#6b4f2a;">⬅ Back</button>
+        </div>
+
+        <!-- receive: choose spin or envelope -->
+        <div id="screen-receive-choose" class="screen">
+            <h2 id="receiveGreeting"></h2>
+            <p style="color:#f0d48c;">How to reveal?</p>
+            <div class="option-row">
+                <div class="option-card" id="chooseSpin">🎡 Spin wheel</div>
+                <div class="option-card" id="chooseEnvelope">🧧 Open envelope</div>
+            </div>
+            <button class="back-to-landing">⬅ Back</button>
+        </div>
+
+        <!-- result screen (with confetti & sound) -->
+        <div id="screen-result" class="screen">
+            <div class="reward-box" id="resultAmount">100 BDT</div>
+            <div id="resultMessage" class="funny-msg">Eid Mubarak!</div>
+            <button id="resultAgain">🎉 again</button>
+            <button class="back-to-landing">🏠 Home</button>
+        </div>
+
+        <!-- give mode screen -->
+        <div id="screen-give" class="screen">
+            <h2>🎁 Give Salami</h2>
+            <input type="text" id="giveSender" class="input-field" placeholder="Your name">
+            <input type="text" id="giveMsg" class="input-field" placeholder="Optional message (e.g. Love you)">
+            <p style="color:#e9cf85;">Choose amount style:</p>
+            <div class="option-row">
+                <div class="option-card" id="giveFixedOpt">💰 Fixed</div>
+                <div class="option-card" id="giveSpinOpt">🎲 Spin (receiver gets random)</div>
+            </div>
+            <div id="fixedAmountPanel" class="hidden">
+                <p style="color:#dbb05c;">Select amount:</p>
+                <div class="option-row">
+                    <div class="option-card" data-fixed="10">10</div>
+                    <div class="option-card" data-fixed="20">20</div>
+                    <div class="option-card" data-fixed="50">50</div>
+                    <div class="option-card" data-fixed="100">100</div>
+                    <div class="option-card" data-fixed="500">500</div>
+                    <div class="option-card" data-fixed="1000">1000</div>
+                </div>
+            </div>
+            <button id="generateLinkBtn" disabled>Generate shareable link</button>
+            <div id="linkOutputArea" class="share-link hidden"></div>
+            <button class="back-to-landing">⬅ Back</button>
+        </div>
+
+        <!-- link receiver screen (when data param present) -->
+        <div id="screen-link-receive" class="screen">
+            <h2 id="linkSenderName">From: </h2>
+            <p id="linkMessage" class="funny-msg"></p>
+            <p style="color:#ffe1a0;">How to open?</p>
+            <div class="option-row">
+                <div class="option-card" id="linkSpin">🎡 Spin</div>
+                <div class="option-card" id="linkEnvelope">🧧 Envelope</div>
+            </div>
+            <button class="back-to-landing">🏠 Home</button>
+        </div>
+
+        <!-- cooldown screen -->
+        <div id="screen-cooldown" class="screen">
+            <h2>⏳ Take a break</h2>
+            <div class="counter" id="cooldownTimer">2:00:00</div>
+            <p>You've used all tries. Play a mini game to unlock one more!</p>
+            <button id="playMiniGameBtn">🎮 Play mini game</button>
+            <button class="back-to-landing">🏠 Home</button>
+        </div>
+
+        <!-- mini game screen -->
+        <div id="screen-minigame" class="screen">
+            <h2>🌙 Tap the moon</h2>
+            <div class="game-area">
+                <div id="gameTarget">🌙</div>
+                <div>Tap <span id="gameProgress">0/5</span></div>
+                <div>Time left: <span id="gameTimer">10</span>s</div>
+                <button id="gameStartBtn">Start</button>
+            </div>
+            <button class="back-to-landing">⬅ Quit</button>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        // === app.js ===
+        (function() {
+            // ---------- DOM elements ----------
+            const screens = {
+                landing: document.getElementById('screen-landing'),
+                receiveName: document.getElementById('screen-receive-name'),
+                receiveChoose: document.getElementById('screen-receive-choose'),
+                result: document.getElementById('screen-result'),
+                give: document.getElementById('screen-give'),
+                linkReceive: document.getElementById('screen-link-receive'),
+                cooldown: document.getElementById('screen-cooldown'),
+                minigame: document.getElementById('screen-minigame')
+            };
+            const backBtns = document.querySelectorAll('.back-to-landing');
+            const btnIWantSalami = document.getElementById('btnIWantSalami');
+            const btnIGive = document.getElementById('btnIGive');
+            const receiveNameInput = document.getElementById('receiveName');
+            const receiveNameNext = document.getElementById('receiveNameNext');
+            const receiveGreeting = document.getElementById('receiveGreeting');
+            const chooseSpin = document.getElementById('chooseSpin');
+            const chooseEnvelope = document.getElementById('chooseEnvelope');
+            const resultAmountDiv = document.getElementById('resultAmount');
+            const resultMessageDiv = document.getElementById('resultMessage');
+            const resultAgain = document.getElementById('resultAgain');
+            const giveSender = document.getElementById('giveSender');
+            const giveMsg = document.getElementById('giveMsg');
+            const giveFixedOpt = document.getElementById('giveFixedOpt');
+            const giveSpinOpt = document.getElementById('giveSpinOpt');
+            const fixedAmountPanel = document.getElementById('fixedAmountPanel');
+            const fixedAmountCards = document.querySelectorAll('[data-fixed]');
+            const generateLinkBtn = document.getElementById('generateLinkBtn');
+            const linkOutputArea = document.getElementById('linkOutputArea');
+            const linkSenderName = document.getElementById('linkSenderName');
+            const linkMessage = document.getElementById('linkMessage');
+            const linkSpin = document.getElementById('linkSpin');
+            const linkEnvelope = document.getElementById('linkEnvelope');
+            const cooldownTimer = document.getElementById('cooldownTimer');
+            const playMiniGameBtn = document.getElementById('playMiniGameBtn');
+            const gameTarget = document.getElementById('gameTarget');
+            const gameProgress = document.getElementById('gameProgress');
+            const gameTimer = document.getElementById('gameTimer');
+            const gameStartBtn = document.getElementById('gameStartBtn');
+            const landingFunny = document.getElementById('landingFunny');
+
+            // ---------- state ----------
+            let currentUserName = '';
+            let currentSender = '';
+            let currentMessage = '';
+            let giveModeFixed = null; // null not selected, true fixed, false spin
+            let selectedFixedAmount = null;
+            let linkData = null; // decoded from URL
+            let cooldownInterval = null;
+            let gameActive = false;
+            let gameTaps = 0;
+            let gameTime = 10;
+            let gameInterval = null;
+            let extraTryAvailable = false; // from mini game
+
+            // ---------- localStorage helpers ----------
+            const TRIES_KEY = 'eid_tries';
+            const EXTRA_KEY = 'eid_extra';
+
+            function getTriesInfo() {
+                let data = localStorage.getItem(TRIES_KEY);
+                if (!data) return { count: 0, timestamp: 0 };
+                try { return JSON.parse(data); } catch { return { count: 0, timestamp: 0 }; }
+            }
+            function setTriesInfo(count, timestamp) {
+                localStorage.setItem(TRIES_KEY, JSON.stringify({ count, timestamp: timestamp || Date.now() }));
+            }
+            function incrementTry() {
+                let info = getTriesInfo();
+                info.count = (info.count || 0) + 1;
+                info.timestamp = Date.now();
+                setTriesInfo(info.count, info.timestamp);
+            }
+            function canTry() {
+                if (extraTryAvailable) return true; // one free try from mini game
+                let info = getTriesInfo();
+                if (info.count < 3) return true;
+                // cooldown 2 hours = 7200000 ms
+                if (Date.now() - info.timestamp > 7200000) {
+                    // reset
+                    setTriesInfo(0, Date.now());
+                    return true;
+                }
+                return false;
+            }
+            function consumeExtraTry() {
+                if (extraTryAvailable) {
+                    extraTryAvailable = false;
+                    localStorage.removeItem(EXTRA_KEY);
+                }
+            }
+
+            // ---------- utils ----------
+            function showScreen(screenId) {
+                Object.values(screens).forEach(s => s.classList.remove('active'));
+                document.getElementById(screenId).classList.add('active');
+            }
+
+            // funny messages array
+            const funnyMessages = [
+                "Eid Mubarak! May your wallet be as full as your plate!",
+                "You got a virtual hug 🤗",
+                "Kaash sabko itni eidi milti!",
+                "Go spend it on sweets 🍬",
+                "Bakr Eid mubarak! *baa*",
+                "0 BDT but infinite blessings ✨",
+                "Aaj kheer banti hai!",
+                "Hidden treasure: a smile 😃",
+                "Better luck next click!",
+                "Salami doubled! (just kidding)",
+                "⭐ rare blessing: contentment"
+            ];
+
+            function getRandomReward() {
+                let r = Math.random();
+                if (r < 0.05) { // 5% fake/zero
+                    return { amount: 0, message: "🎉 You got a warm hug! 🫂", fake: true };
+                } else if (r < 0.2) { // 15% 10
+                    return { amount: 10, message: "Choti khushi, badi baat 😊", fake: false };
+                } else if (r < 0.4) { // 20% 20
+                    return { amount: 20, message: "Eidi mubarak! 🍬", fake: false };
+                } else if (r < 0.6) { // 20% 50
+                    return { amount: 50, message: "Mithai ka adda! 🍰", fake: false };
+                } else if (r < 0.8) { // 20% 100
+                    return { amount: 100, message: "Jeb kush! 🎈", fake: false };
+                } else if (r < 0.95) { // 15% 500
+                    return { amount: 500, message: "Badi eidi! 🎊", fake: false };
+                } else { // 5% rare 1000
+                    return { amount: 1000, message: "🌟🌟 RARE 1000 🌟🌟", fake: false };
+                }
+            }
+
+            // confetti (simple canvas)
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            let confettiParticles = [];
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function startConfetti(duration = 2000) {
+                for (let i = 0; i < 50; i++) {
+                    confettiParticles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height - canvas.height,
+                        size: Math.random() * 8 + 2,
+                        speed: Math.random() * 5 + 3,
+                        color: `hsl(${Math.random() * 60 + 30}, 80%, 60%)`
+                    });
+                }
+                function draw() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    confettiParticles.forEach(p => {
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(p.x, p.y, p.size, p.size);
+                        p.y += p.speed;
+                        if (p.y > canvas.height) p.y = -p.size;
+                    });
+                    requestAnimationFrame(draw);
+                }
+                draw();
+                setTimeout(() => confettiParticles = [], duration);
+            }
+
+            // simple sound using Web Audio (beep)
+            function playBeep() {
+                try {
+                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    oscillator.start();
+                    oscillator.stop(audioCtx.currentTime + 0.1);
+                } catch (e) { /* no sound */ }
+            }
+
+            // ---------- try guard ----------
+            function tryGuard(callback) {
+                if (!canTry()) {
+                    // show cooldown screen with timer
+                    showCooldownScreen();
+                    return false;
+                }
+                // perform action, then increment
+                callback();
+                incrementTry();
+                consumeExtraTry(); // if it was used
+                return true;
+            }
+
+            function showCooldownScreen() {
+                showScreen('screen-cooldown');
+                updateCooldownTimer();
+                if (cooldownInterval) clearInterval(cooldownInterval);
+                cooldownInterval = setInterval(updateCooldownTimer, 1000);
+            }
+
+            function updateCooldownTimer() {
+                let info = getTriesInfo();
+                if (info.count < 3) {
+                    // should not happen, but if so go back
+                    clearInterval(cooldownInterval);
+                    showScreen('screen-landing');
+                    return;
+                }
+                let elapsed = Date.now() - info.timestamp;
+                let remaining = 7200000 - elapsed;
+                if (remaining <= 0) {
+                    setTriesInfo(0, Date.now());
+                    clearInterval(cooldownInterval);
+                    showScreen('screen-landing');
+                    return;
+                }
+                let hours = Math.floor(remaining / 3600000);
+                let mins = Math.floor((remaining % 3600000) / 60000);
+                let secs = Math.floor((remaining % 60000) / 1000);
+                cooldownTimer.innerText = `${hours.toString().padStart(2,'0')}:${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+            }
+
+            // ---------- URL handling ----------
+            function parseURLParams() {
+                const params = new URLSearchParams(window.location.search);
+                const data = params.get('data');
+                if (data) {
+                    try {
+                        let decoded = atob(data);
+                        linkData = JSON.parse(decoded);
+                        // show link receive screen
+                        linkSenderName.innerText = `From: ${linkData.sender || 'unknown'}`;
+                        linkMessage.innerText = linkData.message || 'Eid Mubarak!';
+                        showScreen('screen-link-receive');
+                    } catch (e) {
+                        console.warn('invalid link');
+                    }
+                }
+            }
+
+            // generate link
+            function generateShareLink() {
+                if (!giveSender.value.trim()) {
+                    alert('Enter your name');
+                    return;
+                }
+                let sender = giveSender.value.trim();
+                let msg = giveMsg.value.trim() || 'Eid Salami for you!';
+                let amount = null;
+                if (giveModeFixed === true && selectedFixedAmount !== null) {
+                    amount = selectedFixedAmount;
+                } else if (giveModeFixed === false) {
+                    amount = null; // spin
+                } else {
+                    alert('Choose fixed or spin');
+                    return;
+                }
+                let dataObj = { sender, message: msg, amount };
+                let encoded = btoa(JSON.stringify(dataObj));
+                let url = new URL(window.location.href);
+                url.search = '';
+                let fullLink = url.origin + url.pathname + '?data=' + encoded;
+                linkOutputArea.innerText = fullLink;
+                linkOutputArea.classList.remove('hidden');
+            }
+
+            // ---------- receive reveal logic ----------
+            function handleReveal(mode, customReward = null) {
+                let reward = customReward ? customReward : getRandomReward();
+                resultAmountDiv.innerText = reward.amount + (reward.amount === 0 ? '' : ' BDT');
+                resultMessageDiv.innerText = reward.message;
+                showScreen('screen-result');
+                if (reward.amount > 0 && !reward.fake) {
+                    startConfetti(1500);
+                    playBeep();
+                }
+                // store name in greeting (optional)
+            }
+
+            // ---------- event listeners ----------
+            btnIWantSalami.addEventListener('click', () => {
+                showScreen('screen-receive-name');
+            });
+            btnIGive.addEventListener('click', () => {
+                showScreen('screen-give');
+            });
+
+            backBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (cooldownInterval) clearInterval(cooldownInterval);
+                    showScreen('screen-landing');
+                });
+            });
+
+            receiveNameNext.addEventListener('click', () => {
+                let name = receiveNameInput.value.trim();
+                if (!name) { alert('Please enter name'); return; }
+                currentUserName = name;
+                receiveGreeting.innerText = `Eid Mubarak, ${name}!`;
+                showScreen('screen-receive-choose');
+            });
+
+            function receiveAction() {
+                tryGuard(() => {
+                    handleReveal();
+                });
+            }
+
+            chooseSpin.addEventListener('click', receiveAction);
+            chooseEnvelope.addEventListener('click', receiveAction);
+
+            resultAgain.addEventListener('click', () => {
+                // go back to receive choose
+                showScreen('screen-receive-choose');
+            });
+
+            // give mode tabs
+            giveFixedOpt.addEventListener('click', () => {
+                giveFixedOpt.classList.add('selected');
+                giveSpinOpt.classList.remove('selected');
+                giveModeFixed = true;
+                fixedAmountPanel.classList.remove('hidden');
+                generateLinkBtn.disabled = (selectedFixedAmount === null);
+            });
+            giveSpinOpt.addEventListener('click', () => {
+                giveSpinOpt.classList.add('selected');
+                giveFixedOpt.classList.remove('selected');
+                giveModeFixed = false;
+                fixedAmountPanel.classList.add('hidden');
+                generateLinkBtn.disabled = false; // spin always valid
+                selectedFixedAmount = null;
+            });
+
+            fixedAmountCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    let amount = parseInt(card.getAttribute('data-fixed'), 10);
+                    selectedFixedAmount = amount;
+                    fixedAmountCards.forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    if (giveModeFixed === true) generateLinkBtn.disabled = false;
+                });
+            });
+
+            generateLinkBtn.addEventListener('click', generateShareLink);
+
+            // link receiver actions
+            linkSpin.addEventListener('click', () => {
+                tryGuard(() => {
+                    if (linkData && linkData.amount !== null && linkData.amount !== undefined) {
+                        // fixed amount
+                        handleReveal(null, { amount: linkData.amount, message: `Fixed eidi from ${linkData.sender}`, fake: false });
+                    } else {
+                        // spin random
+                        handleReveal();
+                    }
+                });
+            });
+            linkEnvelope.addEventListener('click', () => {
+                // same as spin for simplicity
+                linkSpin.click();
+            });
+
+            // mini game logic
+            playMiniGameBtn.addEventListener('click', () => {
+                showScreen('screen-minigame');
+            });
+
+            gameStartBtn.addEventListener('click', () => {
+                gameTaps = 0;
+                gameTime = 10;
+                gameProgress.innerText = '0/5';
+                gameTimer.innerText = '10';
+                gameActive = true;
+                gameTarget.style.pointerEvents = 'auto';
+                if (gameInterval) clearInterval(gameInterval);
+                gameInterval = setInterval(() => {
+                    gameTime--;
+                    gameTimer.innerText = gameTime;
+                    if (gameTime <= 0) {
+                        clearInterval(gameInterval);
+                        gameActive = false;
+                        gameTarget.style.pointerEvents = 'none';
+                        alert('Time out! Try again.');
+                    }
+                }, 1000);
+            });
+
+            gameTarget.addEventListener('click', () => {
+                if (!gameActive) return;
+                gameTaps++;
+                gameProgress.innerText = `${gameTaps}/5`;
+                // move target randomly inside game area
+                let gameArea = document.querySelector('.game-area');
+                let maxX = gameArea.clientWidth - 80;
+                let maxY = gameArea.clientHeight - 120;
+                let x = Math.random() * maxX;
+                let y = Math.random() * maxY;
+                gameTarget.style.transform = `translate(${x}px, ${y}px)`;
+                if (gameTaps >= 5) {
+                    // win
+                    clearInterval(gameInterval);
+                    gameActive = false;
+                    extraTryAvailable = true;
+                    localStorage.setItem(EXTRA_KEY, '1');
+                    alert('You won an extra try! 🎉');
+                    showScreen('screen-landing');
+                }
+            });
+
+            // load extra from storage
+            if (localStorage.getItem(EXTRA_KEY)) {
+                extraTryAvailable = true;
+            }
+
+            // funny random on landing
+            setInterval(() => {
+                landingFunny.innerText = funnyMessages[Math.floor(Math.random() * funnyMessages.length)];
+            }, 4000);
+
+            // parse URL on load
+            parseURLParams();
+
+            // update cooldown if needed (but we handle via tryGuard)
+
+            // clean up intervals on screen hide?
+            window.addEventListener('load', () => {
+                // check if cooldown active from before
+                let info = getTriesInfo();
+                if (info.count >= 3 && (Date.now() - info.timestamp < 7200000)) {
+                    // but we are on landing, maybe not show cooldown unless user tries
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
