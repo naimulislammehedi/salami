@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ঈদ সালামি ধামাকা! 🌙</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Anek+Bangla:wght@500;800&family=Outfit:wght@800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+    <div class="eid-decor">
+        <div class="moon">🌙</div>
+    </div>
+
+    <div id="toast"></div>
+
+    <div class="app-container">
+        <!-- Screen 1: Start -->
+        <section id="screen-start" class="screen active">
+            <h1 style="color: var(--eid-gold); font-size: 2.6rem; font-family: 'Anek Bangla'; margin-bottom: 20px;">ঈদ সালামি ২০২৪ ✨</h1>
+            <div class="card">
+                <p style="font-weight: 700; color: var(--eid-green); font-size: 1.2rem;">দোস্ত, বিসমিল্লাহ্ পড়ে শুরু করে দে...</p>
+                <input type="text" id="user-name" placeholder="তোমার নাম লেখো..." maxlength="12">
+                <button class="btn-main" onclick="startApp()">চল শুরু করি! 🎁</button>
+            </div>
+        </section>
+
+        <!-- Screen 2: Spinner -->
+        <section id="screen-wheel" class="screen">
+            <h2 id="greet" style="color: var(--eid-gold); font-family: 'Anek Bangla'; margin-bottom: 10px;"></h2>
+            <div class="wheel-container">
+                <div class="wheel-pin">📍</div>
+                <div class="wheel-outer">
+                    <div id="wheel-inner" class="wheel">
+                        <svg class="wheel-svg" viewBox="0 0 100 100" id="svg-wheel"></svg>
+                    </div>
+                </div>
+                <div class="center-hub"><i class="fas fa-star"></i></div>
+            </div>
+            <button class="btn-main" id="spin-btn" onclick="startSpin()">দেখি কত আসে তোর কপালে 🎡</button>
+        </section>
+
+        <!-- Screen 3: Result -->
+        <section id="screen-result" class="screen">
+            <h1 style="color: var(--eid-gold); font-family: 'Anek Bangla'; font-size: 2.5rem;">সাবাশ! 🎉</h1>
+            <div class="card">
+                <p style="color: #64748b; font-weight: 600;">তুই আজকে সালামি পেলি</p>
+                <div class="result-amount"><span id="res-amt">0</span><span style="font-size: 1.8rem;">৳</span></div>
+                <p id="res-msg" style="color: var(--eid-green); font-weight: 800; font-size: 1.1rem;"></p>
+                
+                <div class="share-container">
+                    <span style="font-size: 0.8rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">বন্ধুদের সাথে শেয়ার কর</span>
+                    <div class="social-icons">
+                        <button class="icon-btn wa" onclick="share('wa')"><i class="fab fa-whatsapp"></i></button>
+                        <button class="icon-btn fb" onclick="share('fb')"><i class="fab fa-facebook-f"></i></button>
+                    </div>
+                </div>
+
+                <button style="margin-top: 25px; border: none; background: none; color: #ef4444; font-weight: 800; cursor: pointer; text-decoration: underline;" onclick="location.reload()">আবার খেলবি? 🔁</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="./js/main.js"></script>
+</body>
+</html>
