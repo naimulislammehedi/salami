@@ -1,7 +1,7 @@
 
-const PRIZES = [10, 20, 50, 100, 200, 500];
-const ICONS = ['🌙', '🌸', '🏮', '🍬', '🕋', '👑'];
-const COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+const PRIZES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+const ICONS = ['🌙', '🌸', '🏮', '🍬', '🤷‍♀️', '👑', '🎉', '✨', '🎁', '💕'];
+const COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#21dd40', '#bbff00', '#ff0055', '#48ecbb'];
 
 let state = { name: "", spinning: false, currentRotation: 0, lastWin: 0 };
 
@@ -59,7 +59,8 @@ function startApp() {
     const name = document.getElementById('user-name').value.trim();
     if (!name) { showToast("দোস্ত, নাম না লিখলে চিনব কেমনে? 😊"); return; }
     state.name = name;
-    document.getElementById('greet').innerText = `ঈদ মোবারক, ${name}! 👋`;
+    // document.getElementById('greet').innerText = `ঈদ মোবারক, ${name}! 👋`;
+    document.getElementById('greet').innerHTML = "ঈদ মোবারক! 👋"; 
     drawWheel();
     document.getElementById('screen-start').classList.remove('active');
     document.getElementById('screen-wheel').classList.add('active');
@@ -99,11 +100,11 @@ function startSpin() {
             origin: { y: 0.6 },
             colors: COLORS
         });
-    }, 30500);
+    }, 15000);
 }
 
 function share(platform) {
-    const text = `ঈদ মোবারক! 🌙 ঈদের সালামি তো ${state.lastWin} টাকা পেয়ে গেলাম! 😎 দেখ তো তুই কত পাবি? জলদি দেখ: ${window.location.href}`;
+    const text = `ঈদ মোবারক! 🌙 দোস্ত, আমি তোর কাছে ${state.lastWin} টাকা ঈদের সালামি পাই 😎 তাড়াতাড়ি দেখ: ${window.location.href}`;
     const url = platform === 'wa' ? `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}` : `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`;
     window.open(url);
 }

@@ -264,3 +264,13 @@ input {
     z-index: 1000;
     font-weight: 700;
 }
+
+footer {
+    text-align: center;
+    color: rgb(139, 139, 139);
+    /* padding-top: 20rem; */
+}
+
+footer a {
+    color: rgb(139, 139, 139);
+}
